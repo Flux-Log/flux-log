@@ -1,20 +1,42 @@
 // sessão
-function validarSessao() {
-    var email = sessionStorage.EMAIL_USUARIO;
-    var nome = sessionStorage.NOME_USUARIO;
+async function obterUsuarioLogado() {
+    var resposta = await fetch("/usuarios/me", { cache: "no-store" });
 
+    if (!resposta.ok) {
+        throw new Error("Sessão inválida");
+    }
+
+    return resposta.json();
+}
+
+async function validarSessao() {
     var b_usuario = document.getElementById("b_usuario");
 
-    if (email != null && nome != null) {
-        b_usuario.innerHTML = nome;
-    } else {
+    try {
+        var usuario = await obterUsuarioLogado();
+        window.usuarioLogado = usuario;
+
+        if (b_usuario) {
+            b_usuario.innerHTML = usuario.nome;
+        }
+
+        return usuario;
+    } catch (erro) {
         window.location = "../login.html";
+        return null;
     }
 }
 
-function limparSessao() {
-    sessionStorage.clear();
-    window.location = "../login.html";
+async function limparSessao(destino) {
+    var redirecionarPara = destino || "../login.html";
+
+    try {
+        await fetch("/usuarios/logout", { method: "POST" });
+    } catch (erro) {
+        console.error(erro);
+    }
+
+    window.location = redirecionarPara;
 }
 
 // carregamento (loading)
@@ -33,4 +55,3 @@ function finalizarAguardar(texto) {
         divErrosLogin.innerHTML = texto;
     }
 }
-

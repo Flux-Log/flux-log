@@ -1,5 +1,9 @@
 var alertas = [];
 
+function obterAquariosUsuario() {
+    return Array.isArray(window.aquariosUsuario) ? window.aquariosUsuario : [];
+}
+
 function obterdados(idAquario) {
     fetch(`/medidas/tempo-real/${idAquario}`)
         .then(resposta => {
@@ -104,7 +108,8 @@ function exibirCards() {
 
 function transformarEmDiv({ idAquario, temp, grauDeAviso, grauDeAvisoCor }) {
 
-    var descricao = JSON.parse(sessionStorage.AQUARIOS).find(item => item.id == idAquario).descricao;
+    var aquario = obterAquariosUsuario().find(item => item.id == idAquario);
+    var descricao = aquario ? aquario.descricao : "Aquário desconhecido";
     return `
     <div class="mensagem-alarme">
         <div class="informacao">
@@ -118,7 +123,7 @@ function transformarEmDiv({ idAquario, temp, grauDeAviso, grauDeAvisoCor }) {
 }
 
 function atualizacaoPeriodica() {
-    JSON.parse(sessionStorage.AQUARIOS).forEach(item => {
+    obterAquariosUsuario().forEach(item => {
         obterdados(item.id)
     });
     setTimeout(atualizacaoPeriodica, 5000);

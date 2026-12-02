@@ -12,7 +12,7 @@
     <title>Dashboard FluxLog - Operações</title>
 </head>
 
-<body onload="carregarEmpresas(); carregarEmpresasSelect(); carregarEmpresasSetorSelect(); validarPerfilAdmin()">
+<body onload="inicializarMercados()">
     <header class="header">
         <img src="../assets/logo-fluxlog-dashboard.png" alt="FluxLog">
     </header>
@@ -24,13 +24,13 @@
                 <a href="#">Setores do Mercado</a>
                 <a href="./mercados.html" class="active">Operações</a>
                 <a href="#">Gráficos</a>
-                <a href="../index.html" onclick="sessionStorage.clear()">Sair</a>
+                <a href="../index.html" onclick="limparSessao('../index.html'); return false;">Sair</a>
             </nav>
         </div>
 
         <div class="dash-kpis">
             <div class="title-subtitle">
-                <h1>Olá, Gerente!</h1>
+                <h1>Olá, Administrador!</h1>
                 <span>
                     Acompanhe as empresas cadastradas e veja os dados principais de cada operação.
                 </span>
@@ -234,10 +234,20 @@
             modal_setor.style.display = "none";
         }
 
-        function validarPerfilAdmin() {
-            if (sessionStorage.TIPO_USUARIO !== "adm") {
-                window.location = "./setores.html";
+        async function validarPerfilAdmin() {
+            return await validarSessao();
+        }
+
+        async function inicializarMercados() {
+            var usuario = await validarPerfilAdmin();
+
+            if (!usuario) {
+                return;
             }
+
+            carregarEmpresas();
+            carregarEmpresasSelect();
+            carregarEmpresasSetorSelect();
         }
 
         function obterClasseStatus(statusMercado) {

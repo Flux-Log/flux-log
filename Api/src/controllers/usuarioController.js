@@ -19,11 +19,15 @@ function autenticar(req, res) {
                     console.log(`Resultados: ${JSON.stringify(resultadoAutenticar)}`); // transforma JSON em String
 
                     if (resultadoAutenticar.length == 1) {
+                        if (resultadoAutenticar[0].tipo_usuario !== "adm") {
+                            res.status(403).send("Acesso permitido somente para administrador");
+                            return;
+                        }
+
                         res.json({
                             id: resultadoAutenticar[0].id,
                             email: resultadoAutenticar[0].email,
                             nome: resultadoAutenticar[0].nome,
-                            senha: resultadoAutenticar[0].senha,
                             tipo_usuario: resultadoAutenticar[0].tipo_usuario,
                             empresaId: resultadoAutenticar[0].empresaId
                         });

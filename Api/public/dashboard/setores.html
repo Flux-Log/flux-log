@@ -13,7 +13,7 @@
     <title>Dashboard FluxLog</title>
 </head>
 
-<body>
+<body onload="inicializarSetores()">
     <header class="header">
         <img src="../assets/logo-fluxlog-dashboard.png" alt="">
     </header>
@@ -24,13 +24,13 @@
                 <a href="./setores.html" class="active">Setores do Mercado</a>
                 <a href="./mercados.html">Operações</a>
                 <a href="./historico.html">Gráficos</a>
-                <a href="../index.html" onclick="sessionStorage.clear()">Sair</a>
+                <a href="../index.html" onclick="limparSessao('../index.html'); return false;">Sair</a>
             </nav>
         </div>
         <div class="dash-kpis">
             <div class="title-subtitle">
                 <h1 id="titulo_dashboard">
-                    Olá, Gestor!
+                    Olá, Administrador!
                 </h1>
                 <span>
                     Veja agora quais setores estão com maior tempo de congestionamento
@@ -395,7 +395,7 @@
         }
 
         function carregarSetoresSelecionados() {
-            const empresaId = localStorage.getItem("mercadoSelecionadoId") || sessionStorage.EMPRESA_ID;
+            const empresaId = localStorage.getItem("mercadoSelecionadoId") || (window.usuarioLogado && window.usuarioLogado.empresaId);
 
             if (!empresaId) {
                 return;
@@ -436,6 +436,18 @@
                 .catch((erro) => {
                     console.error(erro);
                 });
+        }
+
+        async function inicializarSetores() {
+            var usuario = await validarSessao();
+
+            if (!usuario) {
+                return;
+            }
+
+            window.usuarioLogado = usuario;
+            titulo_dashboard.innerHTML = `Olá, ${usuario.nome}!`;
+            carregarSetoresSelecionados();
         }
 
         function renderColuna(titulo, setores, classeCard, textoLimite) {

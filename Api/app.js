@@ -10,6 +10,7 @@ require("dotenv").config({ path: caminho_env });
 var express = require("express");
 var cors = require("cors");
 var path = require("path");
+var sessao = require("./src/utils/sessao");
 var PORTA_APP = process.env.APP_PORT;
 var HOST_APP = process.env.APP_HOST;
 
@@ -31,7 +32,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "public")));
 
-app.use(cors());
+app.use(cors({ origin: true, credentials: true }));
+app.use(sessao.middleware);
 
 app.use("/", indexRouter);
 app.use("/usuarios", usuarioRouter);

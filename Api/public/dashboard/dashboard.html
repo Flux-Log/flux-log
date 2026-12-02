@@ -28,7 +28,7 @@
 
 <!-- <body onload=" atualizarFeed()"> -->
 
-<body>
+<body onload="inicializarDashboard()">
 
     <div class="janela">
         <div class="header-left">
@@ -61,7 +61,7 @@
             </div>
 
             <div class="btn-nav-white">
-                <a href="../index.html" onclick="sessionStorage.clear()">
+                <a href="../index.html" onclick="limparSessao('../index.html'); return false;">
                     <h3>Voltar ao site</h3>
                 </a>
             </div>
@@ -86,14 +86,28 @@
 </html>
 
 <script>
-    b_usuario.innerHTML = sessionStorage.NOME_USUARIO;
-
     let proximaAtualizacao;
 
-    window.onload = exibirAquariosDoUsuario();
+    async function inicializarDashboard() {
+        var usuario = await validarSessao();
 
-    function exibirAquariosDoUsuario() {
-        var aquarios = JSON.parse(sessionStorage.AQUARIOS);
+        if (!usuario) {
+            return;
+        }
+
+        await exibirAquariosDoUsuario();
+    }
+
+    async function exibirAquariosDoUsuario() {
+        var resposta = await fetch("/aquarios/meus", { cache: "no-store" });
+        var aquarios = [];
+
+        if (resposta.ok) {
+            aquarios = await resposta.json();
+        }
+
+        window.aquariosUsuario = aquarios;
+
         aquarios.forEach(item => {
             document.getElementById("btnAquario").innerHTML += `
             <button class="btn-chart" onclick="exibirAquario(${item.id})" id="btnAquario${item.id}">${item.descricao}</button>
@@ -123,12 +137,12 @@
 
     function alterarTitulo(idAquario) {
         var tituloAquario = document.getElementById(`tituloAquario${idAquario}`)
-        var descricao = JSON.parse(sessionStorage.AQUARIOS).find(item => item.id == idAquario).descricao;
+        var descricao = (window.aquariosUsuario || []).find(item => item.id == idAquario)?.descricao || "Aquário";
         tituloAquario.innerHTML = "Últimas medidas do <span style='color: #e6005a'>" + descricao + "</span>"
     }
 
     function exibirAquario(idAquario) {
-        let todosOsGraficos = JSON.parse(sessionStorage.AQUARIOS);
+        let todosOsGraficos = window.aquariosUsuario || [];
 
         for (i = 0; i < todosOsGraficos.length; i++) {
             // exibindo - ou não - o gráfico
