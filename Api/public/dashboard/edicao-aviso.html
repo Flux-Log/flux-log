@@ -106,10 +106,8 @@
             return;
         }
 
-        window.usuarioLogado = usuario;
-
         var params = new URLSearchParams(window.location.search);
-        var idAviso = params.get("id");
+        var idAviso = params.get("avisoId");
 
         if (idAviso) {
             input_id.value = idAviso;
@@ -119,7 +117,7 @@
     }
 
     function editar() {
-        var idAviso = input_id.value || new URLSearchParams(window.location.search).get("id");
+        var idAviso = input_id.value || new URLSearchParams(window.location.search).get("avisoId");
 
         fetch(`/avisos/editar/${idAviso}`, {
             method: "PUT",
@@ -132,7 +130,7 @@
         }).then(function (resposta) {
 
             if (resposta.ok) {
-                var emailUsuario = window.usuarioLogado ? window.usuarioLogado.email : "usuário logado";
+                var emailUsuario = window.usuarioLogado ? window.usuarioLogado.email : obterParametro("email");
                 window.alert("Post atualizado com sucesso pelo usuario de email: " + emailUsuario + "!");
                 window.location = "/dashboard/mural.html"
             } else if (resposta.status == 404) {

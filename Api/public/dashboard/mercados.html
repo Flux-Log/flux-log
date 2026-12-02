@@ -391,9 +391,7 @@
         }
 
         function abrirSetoresDoMercado(idEmpresa, nomeFantasia) {
-            localStorage.setItem("mercadoSelecionadoId", idEmpresa);
-            localStorage.setItem("mercadoSelecionadoNome", nomeFantasia);
-            window.location.href = "/dashboard/setores.html";
+            window.location.href = "/dashboard/setores.html?empresaId=" + encodeURIComponent(idEmpresa);
         }
 
         function cadastrarMercado() {

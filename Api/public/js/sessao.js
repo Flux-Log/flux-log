@@ -1,42 +1,32 @@
 // sessão
-async function obterUsuarioLogado() {
-    var resposta = await fetch("/usuarios/me", { cache: "no-store" });
-
-    if (!resposta.ok) {
-        throw new Error("Sessão inválida");
-    }
-
-    return resposta.json();
-}
-
-async function validarSessao() {
+function validarSessao() {
     var b_usuario = document.getElementById("b_usuario");
 
-    try {
-        var usuario = await obterUsuarioLogado();
-        window.usuarioLogado = usuario;
-
-        if (b_usuario) {
-            b_usuario.innerHTML = usuario.nome;
+    return fetch("/usuarios/me", { cache: "no-store" }).then(function (resposta) {
+        if (!resposta.ok) {
+            window.location = "../login.html";
+            return null;
         }
 
-        return usuario;
-    } catch (erro) {
+        return resposta.json().then(function (usuario) {
+            window.usuarioLogado = usuario;
+
+            if (b_usuario) {
+                b_usuario.innerHTML = usuario.nome;
+            }
+
+            return usuario;
+        });
+    }).catch(function () {
         window.location = "../login.html";
         return null;
-    }
+    });
 }
 
-async function limparSessao(destino) {
-    var redirecionarPara = destino || "../login.html";
-
-    try {
-        await fetch("/usuarios/logout", { method: "POST" });
-    } catch (erro) {
-        console.error(erro);
-    }
-
-    window.location = redirecionarPara;
+function limparSessao(destino) {
+    fetch("/usuarios/logout", { method: "POST" }).finally(function () {
+        window.location = destino || "../login.html";
+    });
 }
 
 // carregamento (loading)

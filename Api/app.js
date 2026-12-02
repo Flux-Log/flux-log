@@ -10,11 +10,43 @@ require("dotenv").config({ path: caminho_env });
 var express = require("express");
 var cors = require("cors");
 var path = require("path");
-var sessao = require("./src/utils/sessao");
 var PORTA_APP = process.env.APP_PORT;
 var HOST_APP = process.env.APP_HOST;
 
 var app = express();
+app.locals.sessoes = new Map();
+
+function extrairTokenCookie(req) {
+    var cookieHeader = req.headers && req.headers.cookie;
+
+    if (!cookieHeader) {
+        return null;
+    }
+
+    var cookies = cookieHeader.split(";");
+
+    for (var i = 0; i < cookies.length; i++) {
+        var parte = cookies[i].trim();
+
+        if (parte.indexOf("fluxlog_sessao=") === 0) {
+            return decodeURIComponent(parte.substring("fluxlog_sessao=".length));
+        }
+    }
+
+    return null;
+}
+
+function carregarUsuarioLogado(req, res, next) {
+    var token = extrairTokenCookie(req);
+
+    if (token && app.locals.sessoes.has(token)) {
+        req.usuarioLogado = app.locals.sessoes.get(token);
+    } else {
+        req.usuarioLogado = null;
+    }
+
+    next();
+}
 
 var indexRouter = require("./src/routes/index");
 var usuarioRouter = require("./src/routes/usuarios");
@@ -32,8 +64,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "public")));
 
-app.use(cors({ origin: true, credentials: true }));
-app.use(sessao.middleware);
+app.use(cors());
+app.use(carregarUsuarioLogado);
 
 app.use("/", indexRouter);
 app.use("/usuarios", usuarioRouter);

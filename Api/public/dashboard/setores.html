@@ -271,17 +271,6 @@
 
     <script>
 
-        // MOSTRAR O NOME DO SUPERMERCADO SELECIONADO
-        // NA PÁGINA DE DASHBOARD. SE NINGÚN MERCADO
-        // FOI SELECIONADO (PÁGINA ABERTA DIRECTAMENTE),
-        // MANTÉM-SE O SAÚDO PADRÃO.
-
-        let nomeMercado = localStorage.getItem("mercadoSelecionadoNome");
-
-        if (nomeMercado) {
-            document.getElementById("titulo_dashboard").innerHTML = nomeMercado;
-        }
-
         let idSetorEdicao = null;
 
         const sectorState = document.querySelector(".sector-state");
@@ -395,7 +384,7 @@
         }
 
         function carregarSetoresSelecionados() {
-            const empresaId = localStorage.getItem("mercadoSelecionadoId") || (window.usuarioLogado && window.usuarioLogado.empresaId);
+            const empresaId = new URLSearchParams(window.location.search).get("empresaId") || window.usuarioLogado.empresaId;
 
             if (!empresaId) {
                 return;
@@ -445,7 +434,6 @@
                 return;
             }
 
-            window.usuarioLogado = usuario;
             titulo_dashboard.innerHTML = `Olá, ${usuario.nome}!`;
             carregarSetoresSelecionados();
         }

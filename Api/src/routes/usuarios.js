@@ -12,4 +12,12 @@ router.post("/autenticar", function (req, res) {
     usuarioController.autenticar(req, res);
 });
 
+router.get("/me", function (req, res) {
+    usuarioController.me(req, res);
+});
+
+router.post("/logout", function (req, res) {
+    usuarioController.logout(req, res);
+});
+
 module.exports = router;

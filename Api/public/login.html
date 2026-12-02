@@ -121,15 +121,15 @@
                 console.log("ESTOU NO THEN DO entrar()!")
 
                 if (resposta.ok) {
-                    console.log(resposta);
+                        console.log(resposta);
 
-                    return resposta.json().then(json => {
-                        console.log(json);
-                        console.log(JSON.stringify(json));
+                        return resposta.json().then(json => {
+                            console.log(json);
+                            console.log(JSON.stringify(json));
 
-                        setTimeout(function () {
-                            window.location.href = "/dashboard/mercados.html";
-                        }, 1000); // apenas para exibir o loading
+                            setTimeout(function () {
+                                window.location.href = "/dashboard/mercados.html";
+                            }, 1000); // apenas para exibir o loading
 
                     });
 

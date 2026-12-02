@@ -99,7 +99,7 @@
     }
 
     async function exibirAquariosDoUsuario() {
-        var resposta = await fetch("/aquarios/meus", { cache: "no-store" });
+        var resposta = await fetch("/aquarios/" + usuario.empresaId, { cache: "no-store" });
         var aquarios = [];
 
         if (resposta.ok) {
