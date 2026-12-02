@@ -32,7 +32,7 @@ function cadastrarMercado(nomeFantasia, razaoSocial, cnpj) {
 }
 
 function listarOperacoes() {
-  var instrucaoSql = `
+  var instrucaoEmpresas = `
     SELECT
       e.id,
       e.nome_fantasia,
@@ -44,40 +44,82 @@ function listarOperacoes() {
         WHERE en.fk_empresa = e.id
         ORDER BY en.id DESC
         LIMIT 1
-      ), '-') AS endereco,
-      COALESCE((
-        SELECT COUNT(*)
-        FROM setor s
-        WHERE s.fk_empresa = e.id
-      ), 0) AS total_setores,
-      CASE
-        WHEN COALESCE((
-          SELECT COUNT(*)
-          FROM usuario u
-          WHERE u.fk_empresa = e.id
-            AND u.tipo_usuario = 'comum'
-        ), 0) > 0 THEN 'Sim'
-        ELSE 'Não'
-      END AS possui_funcionario,
-      CASE
-        WHEN COALESCE((
-          SELECT COUNT(*)
-          FROM setor s
-          WHERE s.fk_empresa = e.id
-        ), 0) >= 4 THEN 'Congestionado'
-        WHEN COALESCE((
-          SELECT COUNT(*)
-          FROM setor s
-          WHERE s.fk_empresa = e.id
-        ), 0) >= 2 THEN 'Atenção'
-        ELSE 'Normal'
-      END AS status_mercado
+      ), '-') AS endereco
     FROM empresa e
-    ORDER BY e.id ASC;
+    ORDER BY e.id ASC
   `;
 
-  console.log("Executando a instrução SQL: \n" + instrucaoSql);
-  return database.executar(instrucaoSql);
+  var instrucaoSetores = `
+    SELECT fk_empresa, COUNT(*) AS total_setores
+    FROM setor
+    GROUP BY fk_empresa
+  `;
+
+  var instrucaoProlongados = `
+    SELECT s.fk_empresa, COUNT(DISTINCT s.id) AS setores_prolongados
+    FROM setor s
+    INNER JOIN sensor sen ON sen.fk_setor = s.id
+    INNER JOIN (
+      SELECT o1.fk_sensor, o1.duracao_segundos
+      FROM ocorrencia o1
+      INNER JOIN (
+        SELECT fk_sensor, MAX(data_hora_fim) AS data_hora_fim
+        FROM ocorrencia
+        GROUP BY fk_sensor
+      ) ult ON ult.fk_sensor = o1.fk_sensor AND ult.data_hora_fim = o1.data_hora_fim
+    ) ult_ocorrencia ON ult_ocorrencia.fk_sensor = sen.id
+    WHERE ult_ocorrencia.duracao_segundos > COALESCE(s.tempo_prolongado_segundos, 300)
+    GROUP BY s.fk_empresa
+  `;
+
+  var instrucaoFuncionarios = `
+    SELECT fk_empresa, COUNT(*) AS possui_funcionario
+    FROM usuario
+    WHERE tipo_usuario = 'comum'
+    GROUP BY fk_empresa
+  `;
+
+  console.log("Executando a instrução SQL de operações em partes menores");
+
+  return Promise.all([
+    database.executar(instrucaoEmpresas),
+    database.executar(instrucaoSetores),
+    database.executar(instrucaoProlongados),
+    database.executar(instrucaoFuncionarios)
+  ]).then(function (resultado) {
+    var empresas = resultado[0];
+    var totalSetores = resultado[1];
+    var setoresProlongados = resultado[2];
+    var funcionarios = resultado[3];
+
+    return empresas.map(function (empresa) {
+      var setor = totalSetores.find(function (item) {
+        return Number(item.fk_empresa) === Number(empresa.id);
+      });
+
+      var prolongado = setoresProlongados.find(function (item) {
+        return Number(item.fk_empresa) === Number(empresa.id);
+      });
+
+      var funcionario = funcionarios.find(function (item) {
+        return Number(item.fk_empresa) === Number(empresa.id);
+      });
+
+      var setoresProlongadosEmpresa = prolongado ? Number(prolongado.setores_prolongados) : 0;
+
+      return {
+        id: empresa.id,
+        nome_fantasia: empresa.nome_fantasia,
+        cnpj: empresa.cnpj,
+        razao_social: empresa.razao_social,
+        endereco: empresa.endereco,
+        total_setores: setor ? Number(setor.total_setores) : 0,
+        setores_prolongados: setoresProlongadosEmpresa,
+        status_mercado: setoresProlongadosEmpresa > 2 ? 'Congestionado' : setoresProlongadosEmpresa > 0 ? 'Atenção' : 'Normal',
+        possui_funcionario: funcionario && Number(funcionario.possui_funcionario) > 0 ? 'Sim' : 'Não'
+      };
+    });
+  });
 }
 
 module.exports = { buscarPorCnpj, buscarPorId, cadastrar, listar, listarOperacoes };
