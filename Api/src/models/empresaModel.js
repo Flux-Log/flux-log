@@ -7,7 +7,7 @@ function buscarPorId(id) {
 }
 
 function listar() {
-  var instrucaoSql = `SELECT id, razao_social, cnpj, codigo_ativacao FROM empresa`;
+  var instrucaoSql = `SELECT id, nome_fantasia, cnpj, razao_social, fk_filial FROM empresa`;
 
   return database.executar(instrucaoSql);
 }
@@ -19,7 +19,7 @@ function buscarPorCnpj(cnpj) {
 }
 
 function cadastrar(razaoSocial, cnpj, nomeFantasia) {
-  var instrucaoSql = `INSERT INTO empresa (razao_social, cnpj, nome_fantasia) VALUES ('${razaoSocial}', '${cnpj}', '${nomeFantasia}')`;
+  var instrucaoSql = `INSERT INTO empresa (nome_fantasia, cnpj, razao_social) VALUES ('${nomeFantasia}', '${cnpj}', '${razaoSocial}')`;
  
   return database.executar(instrucaoSql);
 }

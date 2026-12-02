@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/fluxlog-dashboard.css">
+    <title>Dashboard FluxLog - Operações</title>
+</head>
+
+<body onload="carregarEmpresas()">
+    <header class="header">
+        <img src="../assets/logo-fluxlog-dashboard.png" alt="FluxLog">
+    </header>
+
+    <main>
+        <div class="menu">
+            <span>GERAL</span>
+            <nav>
+                <a href="#">Setores do Mercado</a>
+                <a href="./mercados.html" class="active">Operações</a>
+                <a href="#">Gráficos</a>
+            </nav>
+        </div>
+
+        <div class="dash-kpis">
+            <div class="title-subtitle">
+                <h1>Olá, Gerente!</h1>
+                <span>
+                    Acompanhe as empresas cadastradas e veja os dados principais de cada operação.
+                </span>
+            </div>
+
+            <div class="kpis">
+                <div class="kpi-01 kpi-status">
+                    <div class="kpi-faixa faixa-congestionado"></div>
+                    <div class="kpi-status-info">
+                        <span class="kpi-titulo">Congestionamento Prolongado</span>
+                        <h2 class="amount-danger">Acima do limite de congestionamento do setor</h2>
+                    </div>
+                    <div class="kpi-contagem">
+                        <strong>0</strong>
+                        mercado(s) nesse estado
+                    </div>
+                </div>
+
+                <div class="kpi-01 kpi-status">
+                    <div class="kpi-faixa faixa-atencao"></div>
+                    <div class="kpi-status-info">
+                        <span class="kpi-titulo">Status Atenção</span>
+                        <h2 class="amount-attention">Maior que 2 e menor que 5 minutos</h2>
+                    </div>
+                    <div class="kpi-contagem">
+                        <strong>0</strong>
+                        mercado(s) nesse estado
+                    </div>
+                </div>
+            </div>
+
+            <div class="markets-wrapper">
+                <div class="btn-wrapper">
+                    <button class="cadastroMercado" type="button">Cadastrar Mercado</button>
+                    <button class="cadastroFuncionario" type="button">Cadastrar Funcionário</button>
+                </div>
+
+                <div class="lista-cadastros">
+                    <h2>Empresas cadastradas</h2>
+
+                    <div id="div_mercados"></div>
+                </div>
+
+                <div class="empty-state" id="empty_state">
+                    <span>Visual inicial da aba Operações em construção.</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const divMercados = document.getElementById("div_mercados");
+
+        function carregarEmpresas() {
+            fetch("/empresas/listar", { cache: "no-store" })
+                .then((resposta) => {
+                    if (!resposta.ok) {
+                        throw new Error("Falha ao carregar empresas");
+                    }
+
+                    return resposta.json();
+                })
+                .then((empresas) => {
+                    divMercados.innerHTML = "";
+
+                    if (!empresas || empresas.length === 0) {
+                        divMercados.innerHTML = `
+                            <div class="empty-state">
+                                <span>Nenhuma empresa cadastrada no momento.</span>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    empresas.forEach((empresa) => {
+                        divMercados.innerHTML += `
+                            <div class="card-mercado card-cor-normal">
+                                <div class="card-mercado-header">
+                                    <div class="card-mercado-header-nome">
+                                        <h3>${empresa.nome_fantasia}</h3>
+                                        <span>ID: ${empresa.id}</span>
+                                    </div>
+                                </div>
+
+                                <div class="card-mercado-detalhes">
+                                    <span class="card-mercado-endereco">CNPJ: ${empresa.cnpj}</span>
+                                    <span class="card-mercado-meta">Razão social: ${empresa.razao_social}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                })
+                .catch((erro) => {
+                    divMercados.innerHTML = `
+                        <div class="empty-state">
+                            <span>Não foi possível carregar as empresas.</span>
+                        </div>
+                    `;
+                    console.error(erro);
+                });
+        }
+
+    </script>
+</body>
+
+</html>

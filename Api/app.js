@@ -21,6 +21,7 @@ var avisosRouter = require("./src/routes/avisos");
 var medidasRouter = require("./src/routes/medidas");
 var aquariosRouter = require("./src/routes/aquarios"); 
 var empresasRouter = require("./src/routes/empresas");
+var setoresRouter = require("./src/routes/setores");
 
 // Rotas criadas
 
@@ -38,6 +39,7 @@ app.use("/avisos", avisosRouter);
 app.use("/medidas", medidasRouter);
 app.use("/aquarios", aquariosRouter); // Tirar -> Não faz parte da regra de negócio
 app.use("/empresas", empresasRouter);
+app.use("/setores", setoresRouter);
 
 // Rotas criadas
 
