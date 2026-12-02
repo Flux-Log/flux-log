@@ -9,21 +9,21 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="./css/style_dash.css">
+    <link rel="stylesheet" href="../css/style_dash.css">
     <title>Dashboard FluxLog</title>
 </head>
 
 <body>
     <header class="header">
-        <img src="./assets/logo-fluxlog-dashboard.png" alt="">
+        <img src="../assets/logo-fluxlog-dashboard.png" alt="">
     </header>
     <main>
         <div class="menu">
             <span>GERAL</span>
             <nav>
-                <a href="" class="active">Setores do Mercado</a>
-                <a href="./dashboard/mercados.html">Operações</a>
-                <a href="./dashboard/historico.html">Gráficos</a>
+                <a href="./setores.html" class="active">Setores do Mercado</a>
+                <a href="./mercados.html">Operações</a>
+                <a href="./historico.html">Gráficos</a>
             </nav>
         </div>
         <div class="dash-kpis">
@@ -236,6 +236,35 @@
                 </div>
             </div>
 
+            <div id="modal_edicao_setor" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <h2>Editar limites do setor</h2>
+                            <p>Altere apenas os tempos de atenção e prolongado deste setor.</p>
+                        </div>
+
+                        <button class="btn-fechar" type="button" onclick="fecharModalEdicaoSetor()" aria-label="Fechar modal">×</button>
+                    </div>
+
+                    <div class="formulario">
+                        <label for="ipt_nomeSetorEdicao">Setor</label>
+                        <input type="text" id="ipt_nomeSetorEdicao" disabled>
+
+                        <label for="ipt_tempoAtencaoEdicao">A partir de quantos minutos o setor entra em atenção?</label>
+                        <input type="number" id="ipt_tempoAtencaoEdicao" min="1" step="1" placeholder="Ex.: 2">
+
+                        <label for="ipt_tempoProlongadoEdicao">A partir de quantos minutos o setor entra em prolongado?</label>
+                        <input type="number" id="ipt_tempoProlongadoEdicao" min="1" step="1" placeholder="Ex.: 5">
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn-cancelar" type="button" onclick="fecharModalEdicaoSetor()">Cancelar</button>
+                        <button class="btn-confirmar" type="button" onclick="salvarEdicaoSetor()">Salvar limites</button>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </main>
 
@@ -252,6 +281,25 @@
             document.getElementById("titulo_dashboard").innerHTML = nomeMercado;
         }
 
+        let idSetorEdicao = null;
+
+        const sectorState = document.querySelector(".sector-state");
+
+        sectorState.addEventListener("click", function (event) {
+            const botaoEditar = event.target.closest(".btn-editar-limites");
+
+            if (!botaoEditar) {
+                return;
+            }
+
+            abrirModalEdicaoSetor({
+                id: botaoEditar.dataset.setorId,
+                nome: decodeURIComponent(botaoEditar.dataset.setorNome),
+                tempoAtencaoSegundos: Number(botaoEditar.dataset.tempoAtencao),
+                tempoProlongadoSegundos: Number(botaoEditar.dataset.tempoProlongado)
+            });
+        });
+
         function formatarDuracao(segundos) {
             const valor = Number(segundos);
 
@@ -267,6 +315,82 @@
                 .padStart(2, "0");
 
             return `${minutos}:${segundosRestantes}`;
+        }
+
+        function formatarMinutos(segundos) {
+            const valor = Number(segundos);
+
+            if (Number.isNaN(valor)) {
+                return "0";
+            }
+
+            return String(Math.round(valor / 60));
+        }
+
+        function abrirModalEdicaoSetor(setor) {
+            idSetorEdicao = setor.id;
+            ipt_nomeSetorEdicao.value = setor.nome;
+            ipt_tempoAtencaoEdicao.value = formatarMinutos(setor.tempoAtencaoSegundos);
+            ipt_tempoProlongadoEdicao.value = formatarMinutos(setor.tempoProlongadoSegundos);
+            modal_edicao_setor.style.display = "flex";
+        }
+
+        function fecharModalEdicaoSetor() {
+            modal_edicao_setor.style.display = "none";
+            idSetorEdicao = null;
+            ipt_nomeSetorEdicao.value = "";
+            ipt_tempoAtencaoEdicao.value = "";
+            ipt_tempoProlongadoEdicao.value = "";
+        }
+
+        function salvarEdicaoSetor() {
+            const tempoAtencao = Number(ipt_tempoAtencaoEdicao.value);
+            const tempoProlongado = Number(ipt_tempoProlongadoEdicao.value);
+
+            if (!idSetorEdicao) {
+                alert("Nenhum setor foi selecionado para edição.");
+                return;
+            }
+
+            if (!tempoAtencao || !tempoProlongado) {
+                alert("Preencha os dois limites do setor.");
+                return;
+            }
+
+            if (tempoProlongado <= tempoAtencao) {
+                alert("O limite de prolongado precisa ser maior que o limite de atenção.");
+                return;
+            }
+
+            const corpo = {
+                tempoAtencaoMinutosServer: tempoAtencao,
+                tempoProlongadoMinutosServer: tempoProlongado
+            };
+
+            fetch(`/setores/editar/${idSetorEdicao}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(corpo)
+            })
+            .then((resposta) => {
+                if (!resposta.ok) {
+                    return resposta.text().then((texto) => {
+                        throw new Error(texto);
+                    });
+                }
+
+                return resposta.json();
+            })
+            .then(() => {
+                fecharModalEdicaoSetor();
+                carregarSetoresSelecionados();
+            })
+            .catch((erro) => {
+                console.error(erro);
+                alert("Não foi possível atualizar os limites do setor.");
+            });
         }
 
         function carregarSetoresSelecionados() {
@@ -322,11 +446,17 @@
             }
 
             setores.forEach((setor) => {
+                var textoLimiteSetor = classeCard === "sector-danger"
+                    ? `Limite de prolongado: ${formatarMinutos(setor.tempo_prolongado_segundos)} min`
+                    : `Limite de atenção: ${formatarMinutos(setor.tempo_atencao_segundos)} min`;
+
                 html += `
                     <div class="${classeCard}">
-                        <p>${textoLimite}</p>
+                        <p>${textoLimiteSetor}</p>
                         <span class="state-title">Setor - ${setor.nome}</span>
+                        <span class="sector-limits">Atenção: ${formatarMinutos(setor.tempo_atencao_segundos)} min | Prolongado: ${formatarMinutos(setor.tempo_prolongado_segundos)} min</span>
                         <span>Duração: ${formatarDuracao(setor.duracao_segundos)}</span>
+                        <button type="button" class="btn-editar-limites" data-setor-id="${setor.id}" data-setor-nome="${encodeURIComponent(setor.nome)}" data-tempo-atencao="${setor.tempo_atencao_segundos}" data-tempo-prolongado="${setor.tempo_prolongado_segundos}">Editar limites</button>
                     </div>
                 `;
             });

@@ -11,4 +11,8 @@ router.post("/cadastrar", function (req, res) {
   setorController.cadastrar(req, res);
 });
 
+router.put("/editar/:idSetor", function (req, res) {
+  setorController.editar(req, res);
+});
+
 module.exports = router;

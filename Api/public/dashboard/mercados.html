@@ -53,7 +53,7 @@
                     <div class="kpi-faixa faixa-atencao"></div>
                     <div class="kpi-status-info">
                         <span class="kpi-titulo">Status Atenção</span>
-                        <h2 class="amount-attention">Maior que 2 e menor que 5 minutos</h2>
+                        <h2 class="amount-attention">Acima do limite de atenção do setor</h2>
                     </div>
                     <div class="kpi-contagem">
                         <strong id="kpi_atencao">0</strong>
@@ -65,7 +65,7 @@
                     <div class="kpi-faixa faixa-normal"></div>
                     <div class="kpi-status-info">
                         <span class="kpi-titulo">Status Normal</span>
-                        <h2 class="amount-success">Menor que 2 minutos</h2>
+                        <h2 class="amount-success">Abaixo do limite de atenção do setor</h2>
                     </div>
                     <div class="kpi-contagem">
                         <strong id="kpi_normal">0</strong>
@@ -236,7 +236,7 @@
 
         function validarPerfilAdmin() {
             if (sessionStorage.TIPO_USUARIO !== "adm") {
-                window.location = "../dashboard.html";
+                window.location = "./setores.html";
             }
         }
 
@@ -383,7 +383,7 @@
         function abrirSetoresDoMercado(idEmpresa, nomeFantasia) {
             localStorage.setItem("mercadoSelecionadoId", idEmpresa);
             localStorage.setItem("mercadoSelecionadoNome", nomeFantasia);
-            window.location.href = "/dashboard.html";
+            window.location.href = "/dashboard/setores.html";
         }
 
         function cadastrarMercado() {

@@ -48,7 +48,45 @@ function cadastrar(req, res) {
   }
 }
 
+function editar(req, res) {
+  var idSetor = req.params.idSetor;
+  var tempoAtencaoMinutos = req.body.tempoAtencaoMinutosServer;
+  var tempoProlongadoMinutos = req.body.tempoProlongadoMinutosServer;
+
+  var tempoAtencaoSegundos = 120;
+  var tempoProlongadoSegundos = 300;
+
+  if (tempoAtencaoMinutos != undefined && tempoAtencaoMinutos !== "") {
+    tempoAtencaoSegundos = Number(tempoAtencaoMinutos) * 60;
+  }
+
+  if (tempoProlongadoMinutos != undefined && tempoProlongadoMinutos !== "") {
+    tempoProlongadoSegundos = Number(tempoProlongadoMinutos) * 60;
+  }
+
+  if (idSetor == undefined) {
+    res.status(400).send("idSetor está undefined!");
+  } else if (Number.isNaN(tempoAtencaoSegundos) || Number.isNaN(tempoProlongadoSegundos)) {
+    res.status(400).send("Os limites informados são inválidos!");
+  } else if (tempoAtencaoSegundos <= 0 || tempoProlongadoSegundos <= 0) {
+    res.status(400).send("Os limites precisam ser maiores que zero!");
+  } else if (tempoProlongadoSegundos <= tempoAtencaoSegundos) {
+    res.status(400).send("O limite de prolongado precisa ser maior que o limite de atenção!");
+  } else {
+    setorModel.editar(idSetor, tempoAtencaoSegundos, tempoProlongadoSegundos)
+      .then((resultado) => {
+        res.status(200).json(resultado);
+      })
+      .catch((erro) => {
+        console.log(erro);
+        console.log("Houve um erro ao atualizar o setor: ", erro.sqlMessage);
+        res.status(500).json(erro.sqlMessage);
+      });
+  }
+}
+
 module.exports = {
   listarPorEmpresa,
-  cadastrar
+  cadastrar,
+  editar
 };

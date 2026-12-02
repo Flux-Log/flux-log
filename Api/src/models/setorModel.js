@@ -68,7 +68,20 @@ function cadastrar(nome, tempoAtencaoSegundos, tempoProlongadoSegundos, fkEmpres
   return database.executar(instrucaoSql);
 }
 
+function editar(idSetor, tempoAtencaoSegundos, tempoProlongadoSegundos) {
+  var instrucaoSql = `
+    UPDATE setor
+    SET tempo_atencao_segundos = ${tempoAtencaoSegundos},
+        tempo_prolongado_segundos = ${tempoProlongadoSegundos}
+    WHERE id = ${idSetor}
+  `;
+
+  console.log("Executando a instrução SQL: \n" + instrucaoSql);
+  return database.executar(instrucaoSql);
+}
+
 module.exports = {
   listarPorEmpresa,
-  cadastrar
+  cadastrar,
+  editar
 };

@@ -240,6 +240,31 @@ p {
     margin-bottom: 5px;
 }
 
+.sector-limits {
+    display: block;
+    font-size: 14px;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.btn-editar-limites {
+    align-self: flex-start;
+    margin-top: 10px;
+    border: 1px solid #243b4d;
+    border-radius: 4px;
+    background-color: #ffffff;
+    color: #243b4d;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.btn-editar-limites:hover {
+    background-color: #243b4d;
+    color: #ffffff;
+}
+
 .markets-wrapper{
     display: flex;
     flex-direction: column;
