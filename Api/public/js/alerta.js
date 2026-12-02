@@ -123,8 +123,11 @@ function transformarEmDiv({ idAquario, temp, grauDeAviso, grauDeAvisoCor }) {
 }
 
 function atualizacaoPeriodica() {
-    obterAquariosUsuario().forEach(item => {
-        obterdados(item.id)
-    });
+    var aquarios = obterAquariosUsuario();
+
+    for (var i = 0; i < aquarios.length; i++) {
+        obterdados(aquarios[i].id);
+    }
+
     setTimeout(atualizacaoPeriodica, 5000);
 }

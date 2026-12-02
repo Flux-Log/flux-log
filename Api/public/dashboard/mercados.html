@@ -267,7 +267,8 @@
             let atencao = 0;
             let normal = 0;
 
-            operacoes.forEach((operacao) => {
+            for (var i = 0; i < operacoes.length; i++) {
+                var operacao = operacoes[i];
                 if (operacao.status_mercado === "Congestionado") {
                     congestionado++;
                 } else if (operacao.status_mercado === "Atenção") {
@@ -275,7 +276,7 @@
                 } else {
                     normal++;
                 }
-            });
+            }
 
             kpi_congestionado.innerHTML = congestionado;
             kpi_atencao.innerHTML = atencao;
@@ -307,7 +308,8 @@
                     document.getElementById("empty_state").style.display = "none";
                     atualizarKpis(operacoes);
 
-                    operacoes.forEach((operacao) => {
+                    for (var i = 0; i < operacoes.length; i++) {
+                        var operacao = operacoes[i];
                         divMercados.innerHTML += `
                             <div class="card-mercado ${obterClasseStatus(operacao.status_mercado)}" data-id="${operacao.id}" data-nome="${encodeURIComponent(operacao.nome_fantasia)}">
                                 <div class="card-mercado-header">
@@ -335,7 +337,7 @@
                                 </div>
                             </div>
                         `;
-                    });
+                    }
                 })
                 .catch((erro) => {
                     document.getElementById("empty_state").style.display = "none";
@@ -360,11 +362,12 @@
                 .then((empresas) => {
                     sel_empresaFuncionario.innerHTML = `<option value="">Selecione uma empresa</option>`;
 
-                    empresas.forEach((empresa) => {
+                    for (var i = 0; i < empresas.length; i++) {
+                        var empresa = empresas[i];
                         sel_empresaFuncionario.innerHTML += `
                             <option value="${empresa.id}">${empresa.nome_fantasia}</option>
                         `;
-                    });
+                    }
                 })
                 .catch((erro) => console.error(erro));
         }
@@ -381,11 +384,12 @@
                 .then((empresas) => {
                     sel_empresaSetor.innerHTML = `<option value="">Selecione um mercado</option>`;
 
-                    empresas.forEach((empresa) => {
+                    for (var i = 0; i < empresas.length; i++) {
+                        var empresa = empresas[i];
                         sel_empresaSetor.innerHTML += `
                             <option value="${empresa.id}">${empresa.nome_fantasia}</option>
                         `;
-                    });
+                    }
                 })
                 .catch((erro) => console.error(erro));
         }

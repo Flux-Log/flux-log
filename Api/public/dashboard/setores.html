@@ -402,7 +402,11 @@
                     const prolongados = [];
                     const atencao = [];
                     const normal = [];
-                    (setores || []).forEach((setor) => {
+                    var listaSetores = setores || [];
+
+                    for (var i = 0; i < listaSetores.length; i++) {
+                        var setor = listaSetores[i];
+
                         if (setor.status_setor === "Prolongado") {
                             prolongados.push(setor);
                         } else if (setor.status_setor === "Atenção") {
@@ -410,7 +414,7 @@
                         } else {
                             normal.push(setor);
                         }
-                    });
+                    }
 
                     const colunas = document.querySelectorAll(".sector-state .kpi-states");
 
@@ -445,7 +449,8 @@
                 return html + `<div class="empty-setores">Nenhum setor cadastrado.</div>`;
             }
 
-            setores.forEach((setor) => {
+            for (var i = 0; i < setores.length; i++) {
+                var setor = setores[i];
                 html += `
                     <div class="${classeCard}">
                         <p>${textoLimite}</p>
@@ -455,7 +460,7 @@
                         <button type="button" class="btn-editar-limites" data-setor-id="${setor.id}" data-setor-nome="${encodeURIComponent(setor.nome)}" data-tempo-atencao="${setor.tempo_atencao_segundos}" data-tempo-prolongado="${setor.tempo_prolongado_segundos}">Editar limites</button>
                     </div>
                 `;
-            });
+            }
 
             return html;
         }
