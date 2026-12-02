@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,9 +22,8 @@
             <span>GERAL</span>
             <nav>
                 <a href="" class="active">Setores do Mercado</a>
-                <a href="./dashboard/mercados.html" id="nav_operacoes">Operações</a>
+                <a href="./dashboard/mercados.html">Operações</a>
                 <a href="./dashboard/historico.html">Gráficos</a>
-                <a href="./index.html" onclick="sessionStorage.clear()">Sair</a>
             </nav>
         </div>
         <div class="dash-kpis">
@@ -88,13 +86,6 @@
                     </div>
                 </div>
 
-            </div>
-
-            <div class="sector-state">
-                <div class="kpi-states meus-setores">
-                    <h3>Setores da minha empresa</h3>
-                    <div id="lista_setores" class="lista-setores"></div>
-                </div>
             </div>
 
             <div class="sector-state">
@@ -261,71 +252,91 @@
             document.getElementById("titulo_dashboard").innerHTML = nomeMercado;
         }
 
-        if (sessionStorage.TIPO_USUARIO !== "adm") {
-            nav_operacoes.style.display = "none";
+        function formatarDuracao(segundos) {
+            const valor = Number(segundos);
+
+            if (Number.isNaN(valor) || valor < 0) {
+                return "00:00";
+            }
+
+            const minutos = Math.floor(valor / 60)
+                .toString()
+                .padStart(2, "0");
+            const segundosRestantes = (valor % 60)
+                .toString()
+                .padStart(2, "0");
+
+            return `${minutos}:${segundosRestantes}`;
         }
 
-
-        // QUANTIDADE DE SETORES EM CADA ESTADO (DADOS
-        // DO PROTÓTIPO). A ESCRITA NOS KPIs É FEITA
-
-
-        let qtdSetoresProlongado = 6;
-        let qtdSetoresAtencao = 5;
-        let qtdSetoresNormal = 6;
-
-        kpi_count_congestionado.innerHTML = qtdSetoresProlongado;
-        kpi_count_atencao.innerHTML = qtdSetoresAtencao;
-        kpi_count_normal.innerHTML = qtdSetoresNormal;
-
-    </script>
-
-    <script>
-        function carregarSetoresEmpresa() {
-            const empresaId = sessionStorage.EMPRESA_ID;
+        function carregarSetoresSelecionados() {
+            const empresaId = localStorage.getItem("mercadoSelecionadoId") || sessionStorage.EMPRESA_ID;
 
             if (!empresaId) {
-                lista_setores.innerHTML = '<div class="empty-setores">Nenhuma empresa vinculada à sua conta.</div>';
                 return;
             }
 
-            document.querySelectorAll('.sector-state')[1].style.display = 'none';
-
-            fetch(`/setores/${empresaId}`, { cache: 'no-store' })
-                .then(function (response) {
-                    if (!response.ok) {
-                        throw new Error('Falha ao carregar setores');
+            fetch(`/setores/${empresaId}`, { cache: "no-store" })
+                .then((resposta) => {
+                    if (!resposta.ok) {
+                        throw new Error("Falha ao carregar setores do mercado selecionado");
                     }
 
-                    return response.json();
+                    return resposta.json();
                 })
-                .then(function (setores) {
-                    lista_setores.innerHTML = '';
+                .then((setores) => {
+                    const prolongados = [];
+                    const atencao = [];
+                    const normal = [];
 
-                    if (!setores || setores.length === 0) {
-                        lista_setores.innerHTML = '<div class="empty-setores">Nenhum setor cadastrado para sua empresa.</div>';
-                        return;
-                    }
-
-                    setores.forEach(function (setor) {
-                        lista_setores.innerHTML += `
-                            <div class="setor-card">
-                                <span class="state-title">${setor.nome}</span>
-                                <span class="setor-limite">Normal até ${setor.tempo_atencao_segundos}s | Atenção de ${setor.tempo_atencao_segundos}s até ${setor.tempo_prolongado_segundos}s | Prolongado acima de ${setor.tempo_prolongado_segundos}s</span>
-                            </div>
-                        `;
+                    (setores || []).forEach((setor) => {
+                        if (setor.status_setor === "Prolongado") {
+                            prolongados.push(setor);
+                        } else if (setor.status_setor === "Atenção") {
+                            atencao.push(setor);
+                        } else {
+                            normal.push(setor);
+                        }
                     });
+
+                    const colunas = document.querySelectorAll(".sector-state .kpi-states");
+
+                    colunas[0].innerHTML = renderColuna("Prolongados", prolongados, "sector-danger", "Limite: 5 min");
+                    colunas[1].innerHTML = renderColuna("Atenção", atencao, "sector-attention", "Limite: Maior que 2 e menor que 5 min");
+                    colunas[2].innerHTML = renderColuna("Normal", normal, "sector-normal", "Limite: Abaixo de 2 min");
+
+                    kpi_count_congestionado.innerHTML = prolongados.length;
+                    kpi_count_atencao.innerHTML = atencao.length;
+                    kpi_count_normal.innerHTML = normal.length;
                 })
-                .catch(function (error) {
-                    lista_setores.innerHTML = '<div class="empty-setores">Não foi possível carregar os setores.</div>';
-                    console.error(error);
+                .catch((erro) => {
+                    console.error(erro);
                 });
         }
 
-        if (sessionStorage.TIPO_USUARIO !== 'adm') {
-            nav_operacoes.style.display = 'none';
-            carregarSetoresEmpresa();
+        function renderColuna(titulo, setores, classeCard, textoLimite) {
+            var html = `<h3>${titulo}</h3>`;
+
+            if (!setores || setores.length === 0) {
+                return html + `<div class="empty-setores">Nenhum setor cadastrado.</div>`;
+            }
+
+            setores.forEach((setor) => {
+                html += `
+                    <div class="${classeCard}">
+                        <p>${textoLimite}</p>
+                        <span class="state-title">Setor - ${setor.nome}</span>
+                        <span>Duração: ${formatarDuracao(setor.duracao_segundos)}</span>
+                    </div>
+                `;
+            });
+
+            return html;
         }
+
+
+        carregarSetoresSelecionados();
+
     </script>
 
 </body>

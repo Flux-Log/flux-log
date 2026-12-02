@@ -200,6 +200,16 @@
     <script>
         const divMercados = document.getElementById("div_mercados");
 
+        divMercados.addEventListener("click", function (event) {
+            const cardMercado = event.target.closest(".card-mercado");
+
+            if (!cardMercado) {
+                return;
+            }
+
+            abrirSetoresDoMercado(cardMercado.dataset.id, decodeURIComponent(cardMercado.dataset.nome));
+        });
+
         function abrirModalMercado() {
             modal_mercado.style.display = "flex";
         }
@@ -289,11 +299,11 @@
 
                     operacoes.forEach((operacao) => {
                         divMercados.innerHTML += `
-                            <div class="card-mercado ${obterClasseStatus(operacao.status_mercado)}">
+                            <div class="card-mercado ${obterClasseStatus(operacao.status_mercado)}" data-id="${operacao.id}" data-nome="${encodeURIComponent(operacao.nome_fantasia)}">
                                 <div class="card-mercado-header">
                                     <div class="card-mercado-header-nome">
                                         <h3>${operacao.nome_fantasia}</h3>
-                                        <a class="card-mercado-acessar" href="#" onclick="return false;">Acessar mercado →</a>
+                                        <span class="card-mercado-acessar">Acessar mercado →</span>
                                     </div>
 
                                     <span class="card-mercado-status ${operacao.status_mercado === 'Congestionado' ? 'status-congestionado' : operacao.status_mercado === 'Atenção' ? 'status-atencao' : 'status-normal'}">
@@ -368,6 +378,12 @@
                     });
                 })
                 .catch((erro) => console.error(erro));
+        }
+
+        function abrirSetoresDoMercado(idEmpresa, nomeFantasia) {
+            localStorage.setItem("mercadoSelecionadoId", idEmpresa);
+            localStorage.setItem("mercadoSelecionadoNome", nomeFantasia);
+            window.location.href = "/dashboard.html";
         }
 
         function cadastrarMercado() {
