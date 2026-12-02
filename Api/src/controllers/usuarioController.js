@@ -2,14 +2,15 @@ var usuarioModel = require("../models/usuarioModel");
 var aquarioModel = require("../models/aquarioModel");
 
 function autenticar(req, res) {
-    var email = req.body.emailServer;
-    var senha = req.body.senhaServer;
+    var email = req.body && req.body.emailServer;
+    var senha = req.body && req.body.senhaServer;
 
-    if (email == undefined) {
-        res.status(400).send("Seu email está undefined!");
-    } else if (senha == undefined) {
-        res.status(400).send("Sua senha está indefinida!");
+    if (email.trim() === "") {
+        res.status(400).send("Informe seu e-mail!");
+    } else if (senha === "") {
+        res.status(400).send("Informe sua senha!");
     } else {
+        email = email.trim();
 
         usuarioModel.autenticar(email, senha)
             .then(

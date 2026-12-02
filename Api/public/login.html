@@ -1,14 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
-   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./css/style_login_cadastro.css">
+    <script src="./js/sessao.js"></script>
 </head>
-
 <body>
 <div class="header">
     <div class="logos">
@@ -48,6 +47,12 @@
                     <a href="">Esqueceu a senha?</a>
                 </div>
 
+                <div id="div_aguardar" style="display: none;" role="status">
+                    Entrando...
+                </div>
+
+                <div id="div_erros_login" style="display: none;" role="alert"></div>
+
                 <button id="btn_login" onclick="entrar()">Login</button>
 
                 <p class="link-cadastro">
@@ -76,53 +81,25 @@
         </div>
     </div>
 </body>
-
 </html>
 <script>
     let tentativas = 3;
-    // function login() {
-    //     let email = ipt_email.value;
-    //     let senha = ipt_senha.value;
-
-    //     // Bloqueia se acabaram as tentativas
-    //     if (tentativas <= 0) {
-    //         alert("Número máximo de tentativas atingido. Tente mais tarde.");
-    //     }
-
-    //     // Validação de campos vazios (não gasta tentativa)
-    //     if (email == "") {
-    //         alert("Email está vazio, preencha o campo.");
-    //     } else if (senha == "") {
-    //         alert("Senha está vazia, preencha o campo.");
-    //     }
-
-    //     // Validação das credenciais 
-    //     if (email == "adm@email.com" && senha == "12345") { // ADM
-    //         alert("Login realizado com sucesso!")
-    //         location.href = "../dashboard/mercados.html"; // direciona para o mercado
-    //     } else if (email == "funcionario@email.com" && senha == "12345") { // Funcionário
-    //         alert("Login realizado com sucesso!")
-    //         location.href = "../dashboard/dashboard.html"; // direciona para a dashboard
-    //     } else {
-    //         tentativas--;
-    //         if (tentativas > 0) {
-    //             alert(`Email ou senha incorretos. Você ainda tem ${tentativas} tentativa(s).`);
-    //         } else {
-    //             alert("Número máximo de tentativas atingido.");
-    //         }
-    //     }
-    // }
 
     function entrar() {
-            // aguardar();
+            sumirMensagem();
+
+            if (tentativas <= 0) {
+                tentativas_erro("Número máximo de tentativas atingido.");
+                return false;
+            }
+
+            aguardar();
 
             var emailVar = ipt_email.value;
             var senhaVar = ipt_senha.value;
 
             if (emailVar == "" || senhaVar == "") {
-                cardErro.style.display = "block"
-                mensagem_erro.innerHTML = "(Preencha todos os dados!)";
-                // finalizarAguardar();
+                finalizarAguardar("Preencha todos os dados!");
                 return false;
             }
             // else {
@@ -130,7 +107,6 @@
             // }
 
             console.log("FORM LOGIN: ", emailVar);
-            console.log("FORM SENHA: ", senhaVar);
 
             fetch("/usuarios/autenticar", {
                 method: "POST",
@@ -147,7 +123,7 @@
                 if (resposta.ok) {
                     console.log(resposta);
 
-                    resposta.json().then(json => {
+                    return resposta.json().then(json => {
                         console.log(json);
                         console.log(JSON.stringify(json));
                         sessionStorage.EMAIL_USUARIO = json.email;
@@ -170,23 +146,29 @@
                     });
 
                 } else {
+                    tentativas--;
 
-                    console.log("Houve um erro ao tentar realizar o login!");
-
-                    resposta.text().then(texto => {
-                        console.error(texto);
-                        // finalizarAguardar(texto);
-                    });
+                    if(tentativas <= 0){
+                        tentativas_erro("Número máximo de tentativas atingido.");
+                    } else {
+                        tentativas_erro("E-mail ou senha incorretos. Restam " + tentativas + " tentativa(s).")
+                    }
+                    finalizarAguardar();
                 }
-
             }).catch(function (erro) {
-                console.log(erro);
+                console.error(erro);
+                finalizarAguardar(
+                    "Não foi possível realizar o login. Tente novamente."
+                );
             })
-
             return false;
         }
 
-        // function sumirMensagem() {
-        //     cardErro.style.display = "none"
-        // }
+        function tentativas_erro(text){
+            finalizarAguardar(text);
+        }
+
+        function sumirMensagem() {
+            document.getElementById("div_erros_login").style.display = "none";
+        }
 </script>
