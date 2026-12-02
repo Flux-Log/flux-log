@@ -240,6 +240,40 @@ p {
     margin-bottom: 5px;
 }
 
+.meus-setores {
+    height: auto;
+    min-height: 220px;
+}
+
+.lista-setores {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.setor-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--border-gray);
+    border-left: 6px solid var(--font-attention);
+    border-radius: 5px;
+    background-color: var(--bg-white);
+}
+
+.setor-desc,
+.setor-limite,
+.empty-setores {
+    font-size: 14px;
+    color: #444;
+}
+
+.empty-setores {
+    padding: 8px 0;
+}
+
 .title-graph {
     margin-top: 32px;
     display: flex;

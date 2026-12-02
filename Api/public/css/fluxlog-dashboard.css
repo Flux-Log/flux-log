@@ -504,6 +504,10 @@ nav a {
     outline: none;
 }
 
+.formulario input[type="number"] {
+    appearance: textfield;
+}
+
 .modal-footer {
     display: flex;
     justify-content: flex-end;

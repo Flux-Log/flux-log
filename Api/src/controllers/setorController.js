@@ -5,11 +5,7 @@ function listarPorEmpresa(req, res) {
 
   setorModel.listarPorEmpresa(empresaId)
     .then((resultado) => {
-      if (resultado.length > 0) {
-        res.status(200).json(resultado);
-      } else {
-        res.status(204).json([]);
-      }
+      res.status(200).json(resultado);
     })
     .catch(function (erro) {
       console.log(erro);
@@ -20,23 +16,27 @@ function listarPorEmpresa(req, res) {
 
 function cadastrar(req, res) {
   var nome = req.body.nomeServer;
-  var descricao = req.body.descricaoServer;
-  var tempoAtencaoSegundos = req.body.tempoAtencaoSegundosServer;
-  var tempoProlongadoSegundos = req.body.tempoProlongadoSegundosServer;
+  var tempoAtencaoMinutos = req.body.tempoAtencaoMinutosServer;
+  var tempoProlongadoMinutos = req.body.tempoProlongadoMinutosServer;
   var fkEmpresa = req.body.fkEmpresaServer;
+
+  var tempoAtencaoSegundos = 120;
+  var tempoProlongadoSegundos = 300;
+
+  if (tempoAtencaoMinutos != undefined && tempoAtencaoMinutos !== "") {
+    tempoAtencaoSegundos = Number(tempoAtencaoMinutos) * 60;
+  }
+
+  if (tempoProlongadoMinutos != undefined && tempoProlongadoMinutos !== "") {
+    tempoProlongadoSegundos = Number(tempoProlongadoMinutos) * 60;
+  }
 
   if (nome == undefined) {
     res.status(400).send("nome está undefined!");
-  } else if (descricao == undefined) {
-    res.status(400).send("descricao está undefined!");
-  } else if (tempoAtencaoSegundos == undefined) {
-    res.status(400).send("tempoAtencaoSegundos está undefined!");
-  } else if (tempoProlongadoSegundos == undefined) {
-    res.status(400).send("tempoProlongadoSegundos está undefined!");
   } else if (fkEmpresa == undefined) {
     res.status(400).send("fkEmpresa está undefined!");
   } else {
-    setorModel.cadastrar(nome, descricao, tempoAtencaoSegundos, tempoProlongadoSegundos, fkEmpresa)
+    setorModel.cadastrar(nome, tempoAtencaoSegundos, tempoProlongadoSegundos, fkEmpresa)
       .then((resultado) => {
         res.status(201).json(resultado);
       })

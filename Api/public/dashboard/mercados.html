@@ -12,7 +12,7 @@
     <title>Dashboard FluxLog - Operações</title>
 </head>
 
-<body onload="carregarEmpresas(); carregarEmpresasSelect(); validarPerfilAdmin()">
+<body onload="carregarEmpresas(); carregarEmpresasSelect(); carregarEmpresasSetorSelect(); validarPerfilAdmin()">
     <header class="header">
         <img src="../assets/logo-fluxlog-dashboard.png" alt="FluxLog">
     </header>
@@ -78,6 +78,7 @@
                 <div class="btn-wrapper">
                     <button class="cadastroMercado" type="button" onclick="abrirModalMercado()">Cadastrar Mercado</button>
                     <button class="cadastroFuncionario" type="button" onclick="abrirModalFuncionario()">Cadastrar Funcionário</button>
+                    <button class="cadastroFuncionario" type="button" onclick="abrirModalSetor()">Cadastrar Setor</button>
                 </div>
 
                 <div class="lista-cadastros">
@@ -162,6 +163,40 @@
         </div>
     </div>
 
+    <div id="modal_setor" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2>Cadastrar Setor</h2>
+                    <p>Informe os minutos em que o setor passa de normal para atenção e de atenção para prolongado.</p>
+                </div>
+
+                <button class="btn-fechar" type="button" onclick="fecharModalSetor()" aria-label="Fechar modal">×</button>
+            </div>
+
+            <div class="formulario">
+                <label for="ipt_nomeSetor">Título do setor</label>
+                <input type="text" id="ipt_nomeSetor" placeholder="Ex.: Limpeza">
+
+                <label for="ipt_tempoAtencao">A partir de quantos minutos o setor entra em atenção?</label>
+                <input type="number" id="ipt_tempoAtencao" placeholder="Padrão: 2">
+
+                <label for="ipt_tempoProlongado">A partir de quantos minutos o setor entra em prolongado?</label>
+                <input type="number" id="ipt_tempoProlongado" placeholder="Padrão: 5">
+
+                <label for="sel_empresaSetor">Mercado</label>
+                <select id="sel_empresaSetor">
+                    <option value="">Selecione um mercado</option>
+                </select>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-cancelar" type="button" onclick="fecharModalSetor()">Cancelar</button>
+                <button class="btn-confirmar" type="button" onclick="cadastrarSetor()">Cadastrar setor</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const divMercados = document.getElementById("div_mercados");
 
@@ -179,6 +214,14 @@
 
         function fecharModalFuncionario() {
             modal_funcionario.style.display = "none";
+        }
+
+        function abrirModalSetor() {
+            modal_setor.style.display = "flex";
+        }
+
+        function fecharModalSetor() {
+            modal_setor.style.display = "none";
         }
 
         function validarPerfilAdmin() {
@@ -306,6 +349,27 @@
                 .catch((erro) => console.error(erro));
         }
 
+        function carregarEmpresasSetorSelect() {
+            fetch("/empresas/listar", { cache: "no-store" })
+                .then((resposta) => {
+                    if (!resposta.ok) {
+                        throw new Error("Falha ao carregar mercados para seleção");
+                    }
+
+                    return resposta.json();
+                })
+                .then((empresas) => {
+                    sel_empresaSetor.innerHTML = `<option value="">Selecione um mercado</option>`;
+
+                    empresas.forEach((empresa) => {
+                        sel_empresaSetor.innerHTML += `
+                            <option value="${empresa.id}">${empresa.nome_fantasia}</option>
+                        `;
+                    });
+                })
+                .catch((erro) => console.error(erro));
+        }
+
         function cadastrarMercado() {
             if (
                 ipt_nomeFantasia.value.trim() === "" ||
@@ -345,6 +409,8 @@
             .then(() => {
                 fecharModalMercado();
                 carregarEmpresas();
+                carregarEmpresasSelect();
+                carregarEmpresasSetorSelect();
                 ipt_nomeFantasia.value = "";
                 ipt_razaoSocial.value = "";
                 ipt_cnpj.value = "";
@@ -403,6 +469,52 @@
             .catch((erro) => {
                 console.error(erro);
                 alert("Não foi possível cadastrar o funcionário.");
+            });
+        }
+
+        function cadastrarSetor() {
+            if (
+                ipt_nomeSetor.value.trim() === "" ||
+                sel_empresaSetor.value.trim() === ""
+            ) {
+                alert("Preencha título e mercado do setor.");
+                return;
+            }
+
+            const corpo = {
+                nomeServer: ipt_nomeSetor.value,
+                tempoAtencaoMinutosServer: ipt_tempoAtencao.value,
+                tempoProlongadoMinutosServer: ipt_tempoProlongado.value,
+                fkEmpresaServer: sel_empresaSetor.value
+            };
+
+            fetch("/setores/cadastrar", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(corpo)
+            })
+            .then((resposta) => {
+                if (!resposta.ok) {
+                    return resposta.text().then((texto) => {
+                        throw new Error(texto);
+                    });
+                }
+
+                return resposta.json();
+            })
+            .then(() => {
+                fecharModalSetor();
+                carregarEmpresas();
+                ipt_nomeSetor.value = "";
+                sel_empresaSetor.value = "";
+                ipt_tempoAtencao.value = "";
+                ipt_tempoProlongado.value = "";
+            })
+            .catch((erro) => {
+                console.error(erro);
+                alert("Não foi possível cadastrar o setor.");
             });
         }
 

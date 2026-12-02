@@ -91,6 +91,13 @@
             </div>
 
             <div class="sector-state">
+                <div class="kpi-states meus-setores">
+                    <h3>Setores da minha empresa</h3>
+                    <div id="lista_setores" class="lista-setores"></div>
+                </div>
+            </div>
+
+            <div class="sector-state">
 
                 <div class="kpi-states">
                     <h3>Prolongados</h3>
@@ -271,6 +278,54 @@
         kpi_count_atencao.innerHTML = qtdSetoresAtencao;
         kpi_count_normal.innerHTML = qtdSetoresNormal;
 
+    </script>
+
+    <script>
+        function carregarSetoresEmpresa() {
+            const empresaId = sessionStorage.EMPRESA_ID;
+
+            if (!empresaId) {
+                lista_setores.innerHTML = '<div class="empty-setores">Nenhuma empresa vinculada à sua conta.</div>';
+                return;
+            }
+
+            document.querySelectorAll('.sector-state')[1].style.display = 'none';
+
+            fetch(`/setores/${empresaId}`, { cache: 'no-store' })
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('Falha ao carregar setores');
+                    }
+
+                    return response.json();
+                })
+                .then(function (setores) {
+                    lista_setores.innerHTML = '';
+
+                    if (!setores || setores.length === 0) {
+                        lista_setores.innerHTML = '<div class="empty-setores">Nenhum setor cadastrado para sua empresa.</div>';
+                        return;
+                    }
+
+                    setores.forEach(function (setor) {
+                        lista_setores.innerHTML += `
+                            <div class="setor-card">
+                                <span class="state-title">${setor.nome}</span>
+                                <span class="setor-limite">Normal até ${setor.tempo_atencao_segundos}s | Atenção de ${setor.tempo_atencao_segundos}s até ${setor.tempo_prolongado_segundos}s | Prolongado acima de ${setor.tempo_prolongado_segundos}s</span>
+                            </div>
+                        `;
+                    });
+                })
+                .catch(function (error) {
+                    lista_setores.innerHTML = '<div class="empty-setores">Não foi possível carregar os setores.</div>';
+                    console.error(error);
+                });
+        }
+
+        if (sessionStorage.TIPO_USUARIO !== 'adm') {
+            nav_operacoes.style.display = 'none';
+            carregarSetoresEmpresa();
+        }
     </script>
 
 </body>

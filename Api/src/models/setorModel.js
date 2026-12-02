@@ -2,7 +2,7 @@ var database = require("../database/config");
 
 function listarPorEmpresa(empresaId) {
   var instrucaoSql = `
-    SELECT id, nome, descricao, tempo_atencao_segundos, tempo_prolongado_segundos, ativo, fk_empresa
+    SELECT id, nome, tempo_atencao_segundos, tempo_prolongado_segundos, ativo, fk_empresa
     FROM setor
     WHERE fk_empresa = ${empresaId}
     ORDER BY id ASC
@@ -12,10 +12,10 @@ function listarPorEmpresa(empresaId) {
   return database.executar(instrucaoSql);
 }
 
-function cadastrar(nome, descricao, tempoAtencaoSegundos, tempoProlongadoSegundos, fkEmpresa) {
+function cadastrar(nome, tempoAtencaoSegundos, tempoProlongadoSegundos, fkEmpresa) {
   var instrucaoSql = `
-    INSERT INTO setor (nome, descricao, tempo_atencao_segundos, tempo_prolongado_segundos, fk_empresa)
-    VALUES ('${nome}', '${descricao}', ${tempoAtencaoSegundos}, ${tempoProlongadoSegundos}, ${fkEmpresa})
+    INSERT INTO setor (nome, tempo_atencao_segundos, tempo_prolongado_segundos, fk_empresa)
+    VALUES ('${nome}', ${tempoAtencaoSegundos}, ${tempoProlongadoSegundos}, ${fkEmpresa})
   `;
 
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
