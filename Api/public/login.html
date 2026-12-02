@@ -153,11 +153,18 @@
                         sessionStorage.EMAIL_USUARIO = json.email;
                         sessionStorage.NOME_USUARIO = json.nome;
                         sessionStorage.ID_USUARIO = json.id;
+                        sessionStorage.TIPO_USUARIO = json.tipo_usuario;
+                        sessionStorage.EMPRESA_ID = json.empresaId;
 
                         console.log("ID DO USUÁRIO:", sessionStorage.ID_USUARIO);
+                        console.log("TIPO DO USUÁRIO:", sessionStorage.TIPO_USUARIO);
 
                         setTimeout(function () {
-                            window.location = "dashboard/dashboard.html";
+                            if (json.tipo_usuario === "adm") {
+                                window.location.href = "/dashboard/mercados.html";
+                            } else {
+                                window.location.href = "/dashboard.html";
+                            }
                         }, 1000); // apenas para exibir o loading
 
                     });

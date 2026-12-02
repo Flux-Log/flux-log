@@ -61,7 +61,7 @@ function cadastrar(req, res) {
     } else {
       empresaModel.cadastrar(razaoSocial, cnpj, nomeFantasia).then((resultado) => {
         var fk_empresa = resultado.insertId 
-        usuarioModel.cadastrar(nome, email, senha, fk_empresa)
+        usuarioModel.cadastrar(nome, email, senha, fk_empresa, "adm")
         enderecoModel.cadastrar(logradouro, cep, fk_empresa)
         res.status(201).json(resultado);
       });

@@ -12,7 +12,7 @@
     <title>Dashboard FluxLog - Operações</title>
 </head>
 
-<body onload="carregarEmpresas(); carregarEmpresasSelect()">
+<body onload="carregarEmpresas(); carregarEmpresasSelect(); validarPerfilAdmin()">
     <header class="header">
         <img src="../assets/logo-fluxlog-dashboard.png" alt="FluxLog">
     </header>
@@ -24,6 +24,7 @@
                 <a href="#">Setores do Mercado</a>
                 <a href="./mercados.html" class="active">Operações</a>
                 <a href="#">Gráficos</a>
+                <a href="../index.html" onclick="sessionStorage.clear()">Sair</a>
             </nav>
         </div>
 
@@ -178,6 +179,12 @@
 
         function fecharModalFuncionario() {
             modal_funcionario.style.display = "none";
+        }
+
+        function validarPerfilAdmin() {
+            if (sessionStorage.TIPO_USUARIO !== "adm") {
+                window.location = "../dashboard.html";
+            }
         }
 
         function obterClasseStatus(statusMercado) {

@@ -23,7 +23,8 @@ function autenticar(req, res) {
                             email: resultadoAutenticar[0].email,
                             nome: resultadoAutenticar[0].nome,
                             senha: resultadoAutenticar[0].senha,
-                            tipo_usuario: resultadoAutenticar[0].tipo_usuario
+                            tipo_usuario: resultadoAutenticar[0].tipo_usuario,
+                            empresaId: resultadoAutenticar[0].empresaId
                         });
 
                         // empresaModel.buscarMercadosPorEmpresa(resultadoAutenticar[0].empresaId)
@@ -63,7 +64,7 @@ function cadastrar(req, res) {
     var email = req.body.emailServer;
     var senha = req.body.senhaServer;
     var fkEmpresa = req.body.idEmpresaVincularServer;
-    var tipoUsuario = req.body.tipoUsuarioServer || "adm";
+    var tipoUsuario = req.body.tipoUsuarioServer || "comum";
 
     // Faça as validações dos valores
     if (nome == undefined) {
