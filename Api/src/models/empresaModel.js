@@ -115,7 +115,7 @@ function listarOperacoes() {
         endereco: empresa.endereco,
         total_setores: setor ? Number(setor.total_setores) : 0,
         setores_prolongados: setoresProlongadosEmpresa,
-        status_mercado: setoresProlongadosEmpresa > 2 ? 'Congestionado' : setoresProlongadosEmpresa > 0 ? 'Atenção' : 'Normal',
+        status_mercado: setoresProlongadosEmpresa >= 2 ? 'Congestionado' : setoresProlongadosEmpresa > 0 ? 'Atenção' : 'Normal',
         possui_funcionario: funcionario && Number(funcionario.possui_funcionario) > 0 ? 'Sim' : 'Não'
       };
     });
