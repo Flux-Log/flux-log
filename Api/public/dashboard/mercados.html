@@ -12,7 +12,7 @@
     <title>Dashboard FluxLog - Operações</title>
 </head>
 
-<body onload="carregarEmpresas()">
+<body onload="carregarEmpresas(); carregarEmpresasSelect()">
     <header class="header">
         <img src="../assets/logo-fluxlog-dashboard.png" alt="FluxLog">
     </header>
@@ -76,7 +76,7 @@
             <div class="markets-wrapper">
                 <div class="btn-wrapper">
                     <button class="cadastroMercado" type="button" onclick="abrirModalMercado()">Cadastrar Mercado</button>
-                    <button class="cadastroFuncionario" type="button">Cadastrar Funcionário</button>
+                    <button class="cadastroFuncionario" type="button" onclick="abrirModalFuncionario()">Cadastrar Funcionário</button>
                 </div>
 
                 <div class="lista-cadastros">
@@ -127,6 +127,40 @@
         </div>
     </div>
 
+    <div id="modal_funcionario" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2>Cadastrar Funcionário</h2>
+                    <p>Preencha os dados do funcionário e selecione a empresa.</p>
+                </div>
+
+                <button class="btn-fechar" type="button" onclick="fecharModalFuncionario()" aria-label="Fechar modal">×</button>
+            </div>
+
+            <div class="formulario">
+                <label for="ipt_nomeFuncionario">Nome completo</label>
+                <input type="text" id="ipt_nomeFuncionario" placeholder="Ex.: Henrique Silva">
+
+                <label for="ipt_emailFuncionario">E-mail</label>
+                <input type="text" id="ipt_emailFuncionario" placeholder="funcionario@email.com">
+
+                <label for="ipt_senhaFuncionario">Senha</label>
+                <input type="password" id="ipt_senhaFuncionario" placeholder="Mínimo de 8 caracteres">
+
+                <label for="sel_empresaFuncionario">Empresa</label>
+                <select id="sel_empresaFuncionario">
+                    <option value="">Selecione uma empresa</option>
+                </select>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-cancelar" type="button" onclick="fecharModalFuncionario()">Cancelar</button>
+                <button class="btn-confirmar" type="button" onclick="cadastrarFuncionario()">Cadastrar funcionário</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const divMercados = document.getElementById("div_mercados");
 
@@ -136,6 +170,14 @@
 
         function fecharModalMercado() {
             modal_mercado.style.display = "none";
+        }
+
+        function abrirModalFuncionario() {
+            modal_funcionario.style.display = "flex";
+        }
+
+        function fecharModalFuncionario() {
+            modal_funcionario.style.display = "none";
         }
 
         function obterClasseStatus(statusMercado) {
@@ -236,6 +278,27 @@
                 });
         }
 
+        function carregarEmpresasSelect() {
+            fetch("/empresas/listar", { cache: "no-store" })
+                .then((resposta) => {
+                    if (!resposta.ok) {
+                        throw new Error("Falha ao carregar empresas para seleção");
+                    }
+
+                    return resposta.json();
+                })
+                .then((empresas) => {
+                    sel_empresaFuncionario.innerHTML = `<option value="">Selecione uma empresa</option>`;
+
+                    empresas.forEach((empresa) => {
+                        sel_empresaFuncionario.innerHTML += `
+                            <option value="${empresa.id}">${empresa.nome_fantasia}</option>
+                        `;
+                    });
+                })
+                .catch((erro) => console.error(erro));
+        }
+
         function cadastrarMercado() {
             if (
                 ipt_nomeFantasia.value.trim() === "" ||
@@ -284,6 +347,55 @@
             .catch((erro) => {
                 console.error(erro);
                 alert("Não foi possível cadastrar o mercado.");
+            });
+        }
+
+        function cadastrarFuncionario() {
+            if (
+                ipt_nomeFuncionario.value.trim() === "" ||
+                ipt_emailFuncionario.value.trim() === "" ||
+                ipt_senhaFuncionario.value.trim() === "" ||
+                sel_empresaFuncionario.value.trim() === ""
+            ) {
+                alert("Preencha todos os campos do funcionário.");
+                return;
+            }
+
+            const corpo = {
+                nomeServer: ipt_nomeFuncionario.value,
+                emailServer: ipt_emailFuncionario.value,
+                senhaServer: ipt_senhaFuncionario.value,
+                idEmpresaVincularServer: sel_empresaFuncionario.value,
+                tipoUsuarioServer: "comum"
+            };
+
+            fetch("/usuarios/cadastrar", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(corpo)
+            })
+            .then((resposta) => {
+                if (!resposta.ok) {
+                    return resposta.text().then((texto) => {
+                        throw new Error(texto);
+                    });
+                }
+
+                return resposta.json();
+            })
+            .then(() => {
+                fecharModalFuncionario();
+                carregarEmpresas();
+                ipt_nomeFuncionario.value = "";
+                ipt_emailFuncionario.value = "";
+                ipt_senhaFuncionario.value = "";
+                sel_empresaFuncionario.value = "";
+            })
+            .catch((erro) => {
+                console.error(erro);
+                alert("Não foi possível cadastrar o funcionário.");
             });
         }
 
