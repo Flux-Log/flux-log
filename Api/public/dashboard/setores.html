@@ -42,9 +42,9 @@
                     <div class="kpi-faixa faixa-congestionado"></div>
 
                     <div class="kpi-status-info">
-                        <span class="kpi-titulo">Status Prolongado</span>
+                        <span class="kpi-titulo">Prolongado</span>
                         <h2 class="amount-danger">
-                            Mais que 5 minutos
+                            Acima do limite de prolongado
                         </h2>
                     </div>
 
@@ -58,9 +58,9 @@
                     <div class="kpi-faixa faixa-atencao"></div>
 
                     <div class="kpi-status-info">
-                        <span class="kpi-titulo">Status Atenção</span>
+                        <span class="kpi-titulo">Em atenção</span>
                         <h2 class="amount-attention">
-                            Maior que 2 e menor que 5 minutos
+                            Entre os limites configurados
                         </h2>
                     </div>
 
@@ -74,9 +74,9 @@
                     <div class="kpi-faixa faixa-normal"></div>
 
                     <div class="kpi-status-info">
-                        <span class="kpi-titulo">Status Normal</span>
+                        <span class="kpi-titulo">Normal</span>
                         <h2 class="amount-success">
-                            Menor que 2 minutos
+                            Dentro do limite de atenção
                         </h2>
                     </div>
 
@@ -412,7 +412,6 @@
                     const prolongados = [];
                     const atencao = [];
                     const normal = [];
-
                     (setores || []).forEach((setor) => {
                         if (setor.status_setor === "Prolongado") {
                             prolongados.push(setor);
@@ -425,9 +424,9 @@
 
                     const colunas = document.querySelectorAll(".sector-state .kpi-states");
 
-                    colunas[0].innerHTML = renderColuna("Prolongados", prolongados, "sector-danger", "Limite: 5 min");
-                    colunas[1].innerHTML = renderColuna("Atenção", atencao, "sector-attention", "Limite: Maior que 2 e menor que 5 min");
-                    colunas[2].innerHTML = renderColuna("Normal", normal, "sector-normal", "Limite: Abaixo de 2 min");
+                    colunas[0].innerHTML = renderColuna("Críticos", prolongados, "sector-danger", "Acima do limite de prolongado");
+                    colunas[1].innerHTML = renderColuna("Em atenção", atencao, "sector-attention", "Entre os limites configurados");
+                    colunas[2].innerHTML = renderColuna("Normal", normal, "sector-normal", "Dentro do limite de atenção");
 
                     kpi_count_congestionado.innerHTML = prolongados.length;
                     kpi_count_atencao.innerHTML = atencao.length;
@@ -446,13 +445,9 @@
             }
 
             setores.forEach((setor) => {
-                var textoLimiteSetor = classeCard === "sector-danger"
-                    ? `Limite de prolongado: ${formatarMinutos(setor.tempo_prolongado_segundos)} min`
-                    : `Limite de atenção: ${formatarMinutos(setor.tempo_atencao_segundos)} min`;
-
                 html += `
                     <div class="${classeCard}">
-                        <p>${textoLimiteSetor}</p>
+                        <p>${textoLimite}</p>
                         <span class="state-title">Setor - ${setor.nome}</span>
                         <span class="sector-limits">Atenção: ${formatarMinutos(setor.tempo_atencao_segundos)} min | Prolongado: ${formatarMinutos(setor.tempo_prolongado_segundos)} min</span>
                         <span>Duração: ${formatarDuracao(setor.duracao_segundos)}</span>
