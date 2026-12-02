@@ -8,6 +8,10 @@ router.post("/cadastrar", function (req, res) {
     empresaController.cadastrar(req, res);
 })
 
+router.post("/cadastrar-mercado", function (req, res) {
+    empresaController.cadastrarMercado(req, res);
+})
+
 router.get("/buscar", function (req, res) {
     empresaController.buscarPorCnpj(req, res);
 });
@@ -18,6 +22,10 @@ router.get("/buscar/:id", function (req, res) {
 
 router.get("/listar", function (req, res) {
   empresaController.listar(req, res);
+});
+
+router.get("/operacoes", function (req, res) {
+  empresaController.listarOperacoes(req, res);
 });
 
 module.exports = router;

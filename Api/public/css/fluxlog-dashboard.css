@@ -336,6 +336,22 @@ nav a {
     font-size: 18px;
 }
 
+.card-mercado-acessar {
+    color: #000000;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.card-mercado-linha {
+    color: #000000;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.card-mercado-linha strong {
+    font-weight: 700;
+}
+
 .card-mercado-header-nome span,
 .card-mercado-endereco,
 .card-mercado-meta {
@@ -356,6 +372,7 @@ nav a {
     display: inline-flex;
     align-items: center;
     justify-content: flex-start;
+    width: 100%;
     padding: 6px 12px;
     border-radius: 5px;
     font-size: 13px;
@@ -398,6 +415,123 @@ nav a {
     font-size: 15px;
 }
 
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.45);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    background-color: var(--bg-white);
+    border: 1px solid var(--border-gray);
+    border-radius: 5px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.modal-header h2 {
+    margin: 0 0 8px;
+    color: #000000;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.modal-header p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.btn-fechar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background-color: #f1f1f1;
+    color: #263b4b;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.formulario label {
+    margin-top: 8px;
+    color: #222222;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.formulario input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border-gray);
+    border-radius: 4px;
+    background-color: var(--bg-white);
+    color: #222222;
+    font-family: "Google Sans", sans-serif;
+    font-size: 14px;
+    outline: none;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 5px;
+}
+
+.modal-footer button {
+    height: 42px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 4px;
+    font-family: "Google Sans", sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn-cancelar {
+    background-color: #ffffff;
+    border: 1px solid var(--border-gray) !important;
+    color: #263b4b;
+}
+
+.btn-confirmar {
+    background-color: var(--bg-action);
+    color: #ffffff;
+    font-weight: 600;
+}
+
 @media (max-width: 1100px) {
     main {
         flex-direction: column;
@@ -435,5 +569,9 @@ nav a {
 
     .kpis {
         flex-direction: column;
+    }
+
+    .modal-content {
+        width: calc(100% - 24px);
     }
 }

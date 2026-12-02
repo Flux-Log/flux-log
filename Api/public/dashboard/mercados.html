@@ -43,7 +43,7 @@
                         <h2 class="amount-danger">Acima do limite de congestionamento do setor</h2>
                     </div>
                     <div class="kpi-contagem">
-                        <strong>0</strong>
+                        <strong id="kpi_congestionado">0</strong>
                         mercado(s) nesse estado
                     </div>
                 </div>
@@ -55,7 +55,19 @@
                         <h2 class="amount-attention">Maior que 2 e menor que 5 minutos</h2>
                     </div>
                     <div class="kpi-contagem">
-                        <strong>0</strong>
+                        <strong id="kpi_atencao">0</strong>
+                        mercado(s) nesse estado
+                    </div>
+                </div>
+
+                <div class="kpi-01 kpi-status">
+                    <div class="kpi-faixa faixa-normal"></div>
+                    <div class="kpi-status-info">
+                        <span class="kpi-titulo">Status Normal</span>
+                        <h2 class="amount-success">Menor que 2 minutos</h2>
+                    </div>
+                    <div class="kpi-contagem">
+                        <strong id="kpi_normal">0</strong>
                         mercado(s) nesse estado
                     </div>
                 </div>
@@ -63,7 +75,7 @@
 
             <div class="markets-wrapper">
                 <div class="btn-wrapper">
-                    <button class="cadastroMercado" type="button">Cadastrar Mercado</button>
+                    <button class="cadastroMercado" type="button" onclick="abrirModalMercado()">Cadastrar Mercado</button>
                     <button class="cadastroFuncionario" type="button">Cadastrar Funcionário</button>
                 </div>
 
@@ -80,22 +92,98 @@
         </div>
     </main>
 
+    <div id="modal_mercado" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2>Cadastrar Mercado</h2>
+                    <p>Preencha os dados principais do mercado.</p>
+                </div>
+
+                <button class="btn-fechar" type="button" onclick="fecharModalMercado()" aria-label="Fechar modal">×</button>
+            </div>
+
+            <div class="formulario">
+                <label for="ipt_nomeFantasia">Nome fantasia</label>
+                <input type="text" id="ipt_nomeFantasia" placeholder="Ex.: Mercado Central">
+
+                <label for="ipt_razaoSocial">Razão social</label>
+                <input type="text" id="ipt_razaoSocial" placeholder="Ex.: Mercado Central S/A">
+
+                <label for="ipt_cnpj">CNPJ</label>
+                <input type="text" id="ipt_cnpj" placeholder="Somente números">
+
+                <label for="ipt_logradouro">Endereço</label>
+                <input type="text" id="ipt_logradouro" placeholder="Rua, número e bairro">
+
+                <label for="ipt_cep">CEP</label>
+                <input type="text" id="ipt_cep" placeholder="Somente números">
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-cancelar" type="button" onclick="fecharModalMercado()">Cancelar</button>
+                <button class="btn-confirmar" type="button" onclick="cadastrarMercado()">Cadastrar mercado</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const divMercados = document.getElementById("div_mercados");
 
+        function abrirModalMercado() {
+            modal_mercado.style.display = "flex";
+        }
+
+        function fecharModalMercado() {
+            modal_mercado.style.display = "none";
+        }
+
+        function obterClasseStatus(statusMercado) {
+            if (statusMercado === "Congestionado") {
+                return "card-cor-congestionado";
+            }
+
+            if (statusMercado === "Atenção") {
+                return "card-cor-atencao";
+            }
+
+            return "card-cor-normal";
+        }
+
+        function atualizarKpis(operacoes) {
+            let congestionado = 0;
+            let atencao = 0;
+            let normal = 0;
+
+            operacoes.forEach((operacao) => {
+                if (operacao.status_mercado === "Congestionado") {
+                    congestionado++;
+                } else if (operacao.status_mercado === "Atenção") {
+                    atencao++;
+                } else {
+                    normal++;
+                }
+            });
+
+            kpi_congestionado.innerHTML = congestionado;
+            kpi_atencao.innerHTML = atencao;
+            kpi_normal.innerHTML = normal;
+        }
+
         function carregarEmpresas() {
-            fetch("/empresas/listar", { cache: "no-store" })
+            fetch("/empresas/operacoes", { cache: "no-store" })
                 .then((resposta) => {
                     if (!resposta.ok) {
-                        throw new Error("Falha ao carregar empresas");
+                        throw new Error("Falha ao carregar operações");
                     }
 
                     return resposta.json();
                 })
-                .then((empresas) => {
+                .then((operacoes) => {
                     divMercados.innerHTML = "";
 
-                    if (!empresas || empresas.length === 0) {
+                    if (!operacoes || operacoes.length === 0) {
+                        document.getElementById("empty_state").style.display = "flex";
                         divMercados.innerHTML = `
                             <div class="empty-state">
                                 <span>Nenhuma empresa cadastrada no momento.</span>
@@ -104,25 +192,41 @@
                         return;
                     }
 
-                    empresas.forEach((empresa) => {
+                    document.getElementById("empty_state").style.display = "none";
+                    atualizarKpis(operacoes);
+
+                    operacoes.forEach((operacao) => {
                         divMercados.innerHTML += `
-                            <div class="card-mercado card-cor-normal">
+                            <div class="card-mercado ${obterClasseStatus(operacao.status_mercado)}">
                                 <div class="card-mercado-header">
                                     <div class="card-mercado-header-nome">
-                                        <h3>${empresa.nome_fantasia}</h3>
-                                        <span>ID: ${empresa.id}</span>
+                                        <h3>${operacao.nome_fantasia}</h3>
+                                        <a class="card-mercado-acessar" href="#" onclick="return false;">Acessar mercado →</a>
                                     </div>
+
+                                    <span class="card-mercado-status ${operacao.status_mercado === 'Congestionado' ? 'status-congestionado' : operacao.status_mercado === 'Atenção' ? 'status-atencao' : 'status-normal'}">
+                                        ${operacao.status_mercado}
+                                    </span>
                                 </div>
 
                                 <div class="card-mercado-detalhes">
-                                    <span class="card-mercado-endereco">CNPJ: ${empresa.cnpj}</span>
-                                    <span class="card-mercado-meta">Razão social: ${empresa.razao_social}</span>
+                                    <p class="card-mercado-linha">
+                                        <strong>CNPJ:</strong> ${operacao.cnpj}
+                                        <strong>Endereço:</strong> ${operacao.endereco}
+                                    </p>
+                                    <p class="card-mercado-linha">
+                                        <strong>${operacao.total_setores}</strong> setores cadastrados
+                                    </p>
+                                    <div class="card-mercado-funcionario ${operacao.possui_funcionario === 'Sim' ? 'func-cadastrado' : 'func-nao-cadastrado'}">
+                                        Funcionário: ${operacao.possui_funcionario === 'Sim' ? 'cadastrado' : 'ainda não cadastrado'}
+                                    </div>
                                 </div>
                             </div>
                         `;
                     });
                 })
                 .catch((erro) => {
+                    document.getElementById("empty_state").style.display = "none";
                     divMercados.innerHTML = `
                         <div class="empty-state">
                             <span>Não foi possível carregar as empresas.</span>
@@ -130,6 +234,57 @@
                     `;
                     console.error(erro);
                 });
+        }
+
+        function cadastrarMercado() {
+            if (
+                ipt_nomeFantasia.value.trim() === "" ||
+                ipt_razaoSocial.value.trim() === "" ||
+                ipt_cnpj.value.trim() === "" ||
+                ipt_logradouro.value.trim() === "" ||
+                ipt_cep.value.trim() === ""
+            ) {
+                alert("Preencha todos os campos do mercado.");
+                return;
+            }
+
+            const corpo = {
+                nomeFantasiaServer: ipt_nomeFantasia.value,
+                razaoSocialServer: ipt_razaoSocial.value,
+                cnpjServer: ipt_cnpj.value,
+                logradouroServer: ipt_logradouro.value,
+                cepServer: ipt_cep.value
+            };
+
+            fetch("/empresas/cadastrar-mercado", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(corpo)
+            })
+            .then((resposta) => {
+                if (!resposta.ok) {
+                    return resposta.text().then((texto) => {
+                        throw new Error(texto);
+                    });
+                }
+
+                return resposta.json();
+            })
+            .then(() => {
+                fecharModalMercado();
+                carregarEmpresas();
+                ipt_nomeFantasia.value = "";
+                ipt_razaoSocial.value = "";
+                ipt_cnpj.value = "";
+                ipt_logradouro.value = "";
+                ipt_cep.value = "";
+            })
+            .catch((erro) => {
+                console.error(erro);
+                alert("Não foi possível cadastrar o mercado.");
+            });
         }
 
     </script>
