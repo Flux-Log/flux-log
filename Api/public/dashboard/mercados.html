@@ -233,8 +233,8 @@
             modal_setor.style.display = "none";
         }
 
-        function validarPerfilAdmin() {
-            var perfil = sessionStorage.TIPO_USUARIO
+        async function validarPerfilAdmin() {
+            return await validarSessao();
         }
 
         async function inicializarMercados() {
