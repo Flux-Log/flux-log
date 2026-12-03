@@ -20,7 +20,7 @@
         rel="stylesheet">
 </head>
 
-<body onload="validarSessao(), exibirAquarios(),  atualizacaoPeriodica()">
+<body onload="inicializarCards()">
 
     <div class="janela">
 
@@ -97,8 +97,28 @@
 
 <script>
 
-    function exibirAquarios() {
-        JSON.parse(sessionStorage.AQUARIOS).forEach(item => {
+    async function inicializarCards() {
+        var usuario = await validarSessao();
+
+        if (!usuario) {
+            return;
+        }
+
+        await exibirAquarios();
+        atualizacaoPeriodica();
+    }
+
+    async function exibirAquarios() {
+        var resposta = await fetch("/aquarios/" + window.usuarioLogado.empresaId, { cache: "no-store" });
+        var aquarios = [];
+
+        if (resposta.ok) {
+            aquarios = await resposta.json();
+        }
+
+        window.aquariosUsuario = aquarios;
+
+        aquarios.forEach(item => {
             document.getElementById("cardAquarios").innerHTML += `
                     <div class="card-aquario">
                         <div class="title-aquario">

@@ -11,7 +11,9 @@ function buscarPorCnpj(req, res) {
 }
 
 function listar(req, res) {
-  empresaModel.listar()
+  var empresaId = req.params.id
+
+  empresaModel.listar(empresaId)
     .then((resultado) => {
       res.status(200).json(resultado);
     })
@@ -23,7 +25,9 @@ function listar(req, res) {
 }
 
 function listarOperacoes(req, res) {
-  empresaModel.listarOperacoes()
+  var empresaId = req.params.id
+
+  empresaModel.listarOperacoes(empresaId)
     .then((resultado) => {
       res.status(200).json(resultado);
     })
@@ -75,6 +79,7 @@ function cadastrarMercado(req, res) {
   var nomeFantasia = req.body.nomeFantasiaServer;
   var logradouro = req.body.logradouroServer;
   var cep = req.body.cepServer;
+  var matriz = req.body.matrizServer
 
   if (cnpj == undefined) {
     res.status(400).send("cnpj está undefined!");
@@ -91,7 +96,7 @@ function cadastrarMercado(req, res) {
       if (resultado.length > 0) {
         res.status(401).json({ mensagem: `a empresa com o cnpj ${cnpj} já existe` });
       } else {
-        empresaModel.cadastrarMercado(nomeFantasia, razaoSocial, cnpj).then((resultado) => {
+        empresaModel.cadastrarMercado(nomeFantasia, razaoSocial, cnpj, matriz).then((resultado) => {
           var fk_empresa = resultado.insertId;
 
           enderecoModel.cadastrar(logradouro, cep, fk_empresa)

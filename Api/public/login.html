@@ -121,39 +121,45 @@
                 console.log("ESTOU NO THEN DO entrar()!")
 
                 if (resposta.ok) {
-                    console.log(resposta);
+                console.log(resposta);
 
-                    return resposta.json().then(json => {
-                        console.log(json);
-                        console.log(JSON.stringify(json));
-                        sessionStorage.EMAIL_USUARIO = json.email;
-                        sessionStorage.NOME_USUARIO = json.nome;
-                        sessionStorage.ID_USUARIO = json.id;
-                        sessionStorage.TIPO_USUARIO = json.tipo_usuario;
-                        sessionStorage.EMPRESA_ID = json.empresaId;
+                resposta.json().then(json => {
+                    console.log(json);
+                    console.log(JSON.stringify(json));
+                    sessionStorage.EMAIL_USUARIO = json.email;
+                    sessionStorage.NOME_USUARIO = json.nome;
+                    sessionStorage.ID_USUARIO = json.id;
+                    sessionStorage.TIPO_USUARIO = json.tipo_usuario
+                    sessionStorage.ID_EMPRESA = json.empresaId;
+                    sessionStorage.ID_FILIAL = json.filialId
 
-                        console.log("ID DO USUÁRIO:", sessionStorage.ID_USUARIO);
-                        console.log("TIPO DO USUÁRIO:", sessionStorage.TIPO_USUARIO);
+                    setTimeout(function () {
+                        if (json.tipo_usuario == "adm") {
+                          window.location = "./dashboard/mercados.html";
+                        } else {
+                          window.location = "./dashboard/setores.html"
+                        }
+                    }, 1000); // apenas para exibir o loading
 
-                        setTimeout(function () {
-                            if (json.tipo_usuario === "adm") {
-                                window.location.href = "/dashboard/mercados.html";
-                            } else {
-                                window.location.href = "/dashboard/setores.html";
-                            }
-                        }, 1000); // apenas para exibir o loading
-
-                    });
+                });
 
                 } else {
-                    tentativas--;
+                    return resposta.text().then(function (texto) {
+                        if (texto && texto.toLowerCase().includes("administrador")) {
+                            tentativas_erro(texto);
+                            finalizarAguardar();
+                            return;
+                        }
 
-                    if(tentativas <= 0){
-                        tentativas_erro("Número máximo de tentativas atingido.");
-                    } else {
-                        tentativas_erro("E-mail ou senha incorretos. Restam " + tentativas + " tentativa(s).")
-                    }
-                    finalizarAguardar();
+                        tentativas--;
+
+                        if(tentativas <= 0){
+                            tentativas_erro("Número máximo de tentativas atingido.");
+                        } else {
+                            tentativas_erro("E-mail ou senha incorretos. Restam " + tentativas + " tentativa(s).")
+                        }
+                        finalizarAguardar();
+                    });
                 }
             }).catch(function (erro) {
                 console.error(erro);

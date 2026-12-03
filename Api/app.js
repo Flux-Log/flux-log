@@ -14,6 +14,39 @@ var PORTA_APP = process.env.APP_PORT;
 var HOST_APP = process.env.APP_HOST;
 
 var app = express();
+app.locals.sessoes = new Map();
+
+function extrairTokenCookie(req) {
+    var cookieHeader = req.headers && req.headers.cookie;
+
+    if (!cookieHeader) {
+        return null;
+    }
+
+    var cookies = cookieHeader.split(";");
+
+    for (var i = 0; i < cookies.length; i++) {
+        var parte = cookies[i].trim();
+
+        if (parte.indexOf("fluxlog_sessao=") === 0) {
+            return decodeURIComponent(parte.substring("fluxlog_sessao=".length));
+        }
+    }
+
+    return null;
+}
+
+function carregarUsuarioLogado(req, res, next) {
+    var token = extrairTokenCookie(req);
+
+    if (token && app.locals.sessoes.has(token)) {
+        req.usuarioLogado = app.locals.sessoes.get(token);
+    } else {
+        req.usuarioLogado = null;
+    }
+
+    next();
+}
 
 var indexRouter = require("./src/routes/index");
 var usuarioRouter = require("./src/routes/usuarios");
@@ -22,6 +55,8 @@ var medidasRouter = require("./src/routes/medidas");
 var aquariosRouter = require("./src/routes/aquarios"); 
 var empresasRouter = require("./src/routes/empresas");
 var setoresRouter = require("./src/routes/setores");
+var graficosRouter = require("./src/routes/graficos");
+
 
 // Rotas criadas
 
@@ -32,6 +67,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "public")));
 
 app.use(cors());
+app.use(carregarUsuarioLogado);
 
 app.use("/", indexRouter);
 app.use("/usuarios", usuarioRouter);
@@ -40,6 +76,7 @@ app.use("/medidas", medidasRouter);
 app.use("/aquarios", aquariosRouter); // Tirar -> Não faz parte da regra de negócio
 app.use("/empresas", empresasRouter);
 app.use("/setores", setoresRouter);
+app.use("/graficos", graficosRouter);
 
 // Rotas criadas
 

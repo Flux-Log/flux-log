@@ -19,7 +19,7 @@
         rel="stylesheet">
 </head>
 
-<body onload="validarSessao(), listarInfosDeUm()" style="background-color: #161618;">
+<body onload="inicializarEdicaoAviso()" style="background-color: #161618;">
     <!-- <body onload="validarSessao()"> -->
 
     <div class="janela">
@@ -99,12 +99,27 @@
 </html>
 
 <script>
-    function listarInfosDeUm() {
+    async function inicializarEdicaoAviso() {
+        var usuario = await validarSessao();
+
+        if (!usuario) {
+            return;
+        }
+
+        var params = new URLSearchParams(window.location.search);
+        var idAviso = params.get("avisoId");
+
+        if (idAviso) {
+            input_id.value = idAviso;
+        }
+
         console.log("Criar função de trazer informações de post escolhido");
     }
 
     function editar() {
-        fetch(`/avisos/editar/${sessionStorage.getItem("ID_POSTAGEM_EDITANDO")}`, {
+        var idAviso = input_id.value || new URLSearchParams(window.location.search).get("avisoId");
+
+        fetch(`/avisos/editar/${idAviso}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
@@ -115,7 +130,8 @@
         }).then(function (resposta) {
 
             if (resposta.ok) {
-                window.alert("Post atualizado com sucesso pelo usuario de email: " + sessionStorage.getItem("EMAIL_USUARIO") + "!");
+                var emailUsuario = window.usuarioLogado ? window.usuarioLogado.email : obterParametro("email");
+                window.alert("Post atualizado com sucesso pelo usuario de email: " + emailUsuario + "!");
                 window.location = "/dashboard/mural.html"
             } else if (resposta.status == 404) {
                 window.alert("Deu 404!");

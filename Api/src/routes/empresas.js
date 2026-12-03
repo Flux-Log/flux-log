@@ -20,11 +20,11 @@ router.get("/buscar/:id", function (req, res) {
   empresaController.buscarPorId(req, res);
 });
 
-router.get("/listar", function (req, res) {
+router.get("/:id/listar", function (req, res) {
   empresaController.listar(req, res);
 });
 
-router.get("/operacoes", function (req, res) {
+router.get("/:id/operacoes", function (req, res) {
   empresaController.listarOperacoes(req, res);
 });
 

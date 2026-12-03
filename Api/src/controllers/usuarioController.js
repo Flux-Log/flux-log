@@ -1,5 +1,5 @@
+var crypto = require("crypto");
 var usuarioModel = require("../models/usuarioModel");
-var aquarioModel = require("../models/aquarioModel");
 
 function autenticar(req, res) {
     var email = req.body && req.body.emailServer;
@@ -19,13 +19,29 @@ function autenticar(req, res) {
                     console.log(`Resultados: ${JSON.stringify(resultadoAutenticar)}`); // transforma JSON em String
 
                     if (resultadoAutenticar.length == 1) {
-                        res.json({
+                       
+
+                        
+                        var usuario = {
                             id: resultadoAutenticar[0].id,
                             email: resultadoAutenticar[0].email,
                             nome: resultadoAutenticar[0].nome,
-                            senha: resultadoAutenticar[0].senha,
                             tipo_usuario: resultadoAutenticar[0].tipo_usuario,
-                            empresaId: resultadoAutenticar[0].empresaId
+                            empresaId: resultadoAutenticar[0].empresaId,
+                            filialId: resultadoAutenticar[0].filialId
+                        };
+
+                        var token = crypto.randomUUID();
+                        res.app.locals.sessoes.set(token, usuario);
+                        res.setHeader("Set-Cookie", "fluxlog_sessao=" + encodeURIComponent(token) + "; Path=/; HttpOnly; SameSite=Lax");
+
+                        res.json({
+                            id: usuario.id,
+                            email: usuario.email,
+                            nome: usuario.nome,
+                            tipo_usuario: usuario.tipo_usuario,
+                            empresaId: usuario.empresaId,
+                            filialId: usuario.filialId
                         });
 
                         // empresaModel.buscarMercadosPorEmpresa(resultadoAutenticar[0].empresaId)
@@ -57,6 +73,40 @@ function autenticar(req, res) {
             );
     }
 
+}
+
+function me(req, res) {
+    if (!req.usuarioLogado) {
+        res.status(401).send("Sessão inválida");
+        return;
+    }
+
+    res.status(200).json(req.usuarioLogado);
+}
+
+function logout(req, res) {
+    var cookieHeader = req.headers && req.headers.cookie;
+    var token = null;
+
+    if (cookieHeader) {
+        var cookies = cookieHeader.split(";");
+
+        for (var i = 0; i < cookies.length; i++) {
+            var parte = cookies[i].trim();
+
+            if (parte.indexOf("fluxlog_sessao=") === 0) {
+                token = decodeURIComponent(parte.substring("fluxlog_sessao=".length));
+                break;
+            }
+        }
+    }
+
+    if (token) {
+        res.app.locals.sessoes.delete(token);
+    }
+
+    res.setHeader("Set-Cookie", "fluxlog_sessao=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax");
+    res.status(204).end();
 }
 
 function cadastrar(req, res) {
@@ -99,5 +149,7 @@ function cadastrar(req, res) {
 
 module.exports = {
     autenticar,
-    cadastrar
+    cadastrar,
+    me,
+    logout
 }

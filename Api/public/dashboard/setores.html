@@ -13,7 +13,7 @@
     <title>Dashboard FluxLog</title>
 </head>
 
-<body>
+<body onload="inicializarSetores(), carregarNomeAdm(), esconderOpcoes()">
     <header class="header">
         <img src="../assets/logo-fluxlog-dashboard.png" alt="">
     </header>
@@ -22,14 +22,14 @@
             <span>GERAL</span>
             <nav>
                 <a href="./setores.html" class="active">Setores do Mercado</a>
-                <a href="./mercados.html">Operações</a>
-                <a href="./historico.html">Gráficos</a>
+                <a href="./mercados.html" id="nav-operacoes">Operações</a>
+                <a href="#" id="nav-graficos">Gráficos</a>
+                <a href="../index.html" onclick="limparSessao('../index.html'); return false;">Sair</a>
             </nav>
         </div>
         <div class="dash-kpis">
             <div class="title-subtitle">
                 <h1 id="titulo_dashboard">
-                    Olá, Gestor!
                 </h1>
                 <span>
                     Veja agora quais setores estão com maior tempo de congestionamento
@@ -52,6 +52,11 @@
                         <strong id="kpi_count_congestionado">0</strong>
                         setores nesse estado
                     </div>
+
+                    <div class="kpi-contagem">
+                        <strong id="kpi_count_ocorrencia_congestionado">0</strong>
+                        ocorrências
+                    </div>
                 </div>
 
                 <div class="kpi-01 kpi-status">
@@ -68,6 +73,11 @@
                         <strong id="kpi_count_atencao">0</strong>
                         setores nesse estado
                     </div>
+
+                    <div class="kpi-contagem">
+                        <strong id="kpi_count_ocorrencia_atencao">0</strong>
+                        ocorrências
+                    </div>
                 </div>
 
                 <div class="kpi-01 kpi-status">
@@ -83,6 +93,11 @@
                     <div class="kpi-contagem">
                         <strong id="kpi_count_normal">0</strong>
                         setores nesse estado
+                    </div>
+
+                    <div class="kpi-contagem">
+                        <strong id="kpi_count_ocorrencia_normal">0</strong>
+                        ocorrências
                     </div>
                 </div>
 
@@ -269,17 +284,22 @@
     </main>
 
     <script>
+        const params = new URLSearchParams(window.location.search);
+        const empresaIdSession = sessionStorage.ID_EMPRESA
 
-        // MOSTRAR O NOME DO SUPERMERCADO SELECIONADO
-        // NA PÁGINA DE DASHBOARD. SE NINGÚN MERCADO
-        // FOI SELECIONADO (PÁGINA ABERTA DIRECTAMENTE),
-        // MANTÉM-SE O SAÚDO PADRÃO.
+        const empresaParam = params.get("empresaId");
+        var idEmpresaParam = empresaParam !== null ? empresaParam : empresaIdSession
 
-        let nomeMercado = localStorage.getItem("mercadoSelecionadoNome");
+        // if (empresaParam !== null) {
+        //     var idEmpresaParam = empresaParam;
+        // } else {
+        //     var idEmpresaParam = sessionStorage.ID_EMPRESA;
+        // }
 
-        if (nomeMercado) {
-            document.getElementById("titulo_dashboard").innerHTML = nomeMercado;
-        }
+        console.log(`Empresa param: ${empresaParam}`)
+
+        document.getElementById("nav-graficos").href =
+            `graficos.html?empresaId=${idEmpresaParam}`;
 
         let idSetorEdicao = null;
 
@@ -394,7 +414,10 @@
         }
 
         function carregarSetoresSelecionados() {
-            const empresaId = localStorage.getItem("mercadoSelecionadoId") || sessionStorage.EMPRESA_ID;
+            var sessionStorageEmpresaId = sessionStorage.ID_EMPRESA
+            const empresaId = new URLSearchParams(window.location.search).get("empresaId") || sessionStorageEmpresaId;
+
+            console.log(`Empresaaaaaaaaaaaaaaaaaaa id: ${empresaId}`)
 
             if (!empresaId) {
                 return;
@@ -412,15 +435,27 @@
                     const prolongados = [];
                     const atencao = [];
                     const normal = [];
-                    (setores || []).forEach((setor) => {
+
+                    const prolongadosKpi = new Set();
+                    const atencaoKpi = new Set();
+                    const normalKpi = new Set();
+
+                    var listaSetores = setores || [];
+
+                    for (var i = 0; i < listaSetores.length; i++) {
+                        var setor = listaSetores[i];
+
                         if (setor.status_setor === "Prolongado") {
                             prolongados.push(setor);
+                            prolongadosKpi.add(setor.id)
                         } else if (setor.status_setor === "Atenção") {
                             atencao.push(setor);
+                            atencaoKpi.add(setor.id)
                         } else {
                             normal.push(setor);
+                            normalKpi.add(setor.id)
                         }
-                    });
+                    }
 
                     const colunas = document.querySelectorAll(".sector-state .kpi-states");
 
@@ -428,13 +463,41 @@
                     colunas[1].innerHTML = renderColuna("Em atenção", atencao, "sector-attention", "Entre os limites configurados");
                     colunas[2].innerHTML = renderColuna("Normal", normal, "sector-normal", "Dentro do limite de atenção");
 
-                    kpi_count_congestionado.innerHTML = prolongados.length;
-                    kpi_count_atencao.innerHTML = atencao.length;
-                    kpi_count_normal.innerHTML = normal.length;
+                    kpi_count_congestionado.innerHTML = prolongadosKpi.size;
+                    kpi_count_atencao.innerHTML = atencaoKpi.size;
+                    kpi_count_normal.innerHTML = normalKpi.size;
+
+                    kpi_count_ocorrencia_congestionado.innerHTML = prolongados.length
+                    kpi_count_ocorrencia_atencao.innerHTML = atencao.length
+                    kpi_count_ocorrencia_normal.innerHTML = normal.length
                 })
                 .catch((erro) => {
                     console.error(erro);
                 });
+        }
+
+        async function inicializarSetores() {
+            var usuario = await validarSessao();
+
+            if (!usuario) {
+                return;
+            }
+
+            titulo_dashboard.innerHTML = `Olá, ${usuario.nome}!`;
+            carregarSetoresSelecionados();
+        }
+
+        function carregarNomeAdm(){
+            var name = sessionStorage.NOME_USUARIO
+            document.getElementById("titulo_dashboard").innerHTML = `Olá, ${name}`
+        }
+
+        function esconderOpcoes(){
+            var perfil = sessionStorage.TIPO_USUARIO
+
+            if (perfil == "comum") {
+                document.getElementById("nav-operacoes").style.display = "none"
+            }
         }
 
         function renderColuna(titulo, setores, classeCard, textoLimite) {
@@ -444,17 +507,17 @@
                 return html + `<div class="empty-setores">Nenhum setor cadastrado.</div>`;
             }
 
-            setores.forEach((setor) => {
+            for (var i = 0; i < setores.length; i++) {
+                var setor = setores[i];
                 html += `
                     <div class="${classeCard}">
                         <p>${textoLimite}</p>
                         <span class="state-title">Setor - ${setor.nome}</span>
                         <span class="sector-limits">Atenção: ${formatarMinutos(setor.tempo_atencao_segundos)} min | Prolongado: ${formatarMinutos(setor.tempo_prolongado_segundos)} min</span>
                         <span>Duração: ${formatarDuracao(setor.duracao_segundos)}</span>
-                        <button type="button" class="btn-editar-limites" data-setor-id="${setor.id}" data-setor-nome="${encodeURIComponent(setor.nome)}" data-tempo-atencao="${setor.tempo_atencao_segundos}" data-tempo-prolongado="${setor.tempo_prolongado_segundos}">Editar limites</button>
                     </div>
                 `;
-            });
+            }
 
             return html;
         }

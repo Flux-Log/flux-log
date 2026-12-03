@@ -6,8 +6,8 @@ function buscarPorId(id) {
   return database.executar(instrucaoSql);
 }
 
-function listar() {
-  var instrucaoSql = `SELECT id, nome_fantasia, cnpj, razao_social, fk_filial FROM empresa`;
+function listar(id) {
+  var instrucaoSql = `SELECT id, nome_fantasia, cnpj, razao_social, fk_filial FROM empresa WHERE fk_filial = '${id}' `;
 
   return database.executar(instrucaoSql);
 }
@@ -24,14 +24,14 @@ function cadastrar(razaoSocial, cnpj, nomeFantasia) {
   return database.executar(instrucaoSql);
 }
 
-function cadastrarMercado(nomeFantasia, razaoSocial, cnpj) {
-  var instrucaoSql = `INSERT INTO empresa (nome_fantasia, cnpj, razao_social) VALUES ('${nomeFantasia}', '${cnpj}', '${razaoSocial}')`;
+function cadastrarMercado(nomeFantasia, razaoSocial, cnpj, matriz) {
+  var instrucaoSql = `INSERT INTO empresa (nome_fantasia, cnpj, razao_social, fk_filial) VALUES ('${nomeFantasia}', '${cnpj}', '${razaoSocial}', '${matriz}')`;
 
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
 }
 
-function listarOperacoes() {
+function listarOperacoes(id) {
   var instrucaoEmpresas = `
     SELECT
       e.id,
@@ -46,6 +46,7 @@ function listarOperacoes() {
         LIMIT 1
       ), '-') AS endereco
     FROM empresa e
+    WHERE e.fk_filial = ${id}
     ORDER BY e.id ASC
   `;
 
@@ -122,4 +123,4 @@ function listarOperacoes() {
   });
 }
 
-module.exports = { buscarPorCnpj, buscarPorId, cadastrar, listar, listarOperacoes };
+module.exports = { buscarPorCnpj, buscarPorId, cadastrar, listar, listarOperacoes, cadastrarMercado };

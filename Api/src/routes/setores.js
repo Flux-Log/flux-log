@@ -15,4 +15,8 @@ router.put("/editar/:idSetor", function (req, res) {
   setorController.editar(req, res);
 });
 
+router.get("/listar/:idEmpresa", function (req, res) {
+    setorController.listarPorEmpresaDashboard(req, res);
+});
+
 module.exports = router;

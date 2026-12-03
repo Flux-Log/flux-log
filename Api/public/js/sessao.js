@@ -1,20 +1,32 @@
 // sessão
 function validarSessao() {
-    var email = sessionStorage.EMAIL_USUARIO;
-    var nome = sessionStorage.NOME_USUARIO;
-
     var b_usuario = document.getElementById("b_usuario");
 
-    if (email != null && nome != null) {
-        b_usuario.innerHTML = nome;
-    } else {
+    return fetch("/usuarios/me", { cache: "no-store" }).then(function (resposta) {
+        if (!resposta.ok) {
+            window.location = "../login.html";
+            return null;
+        }
+
+        return resposta.json().then(function (usuario) {
+            window.usuarioLogado = usuario;
+
+            if (b_usuario) {
+                b_usuario.innerHTML = usuario.nome;
+            }
+
+            return usuario;
+        });
+    }).catch(function () {
         window.location = "../login.html";
-    }
+        return null;
+    });
 }
 
-function limparSessao() {
-    sessionStorage.clear();
-    window.location = "../login.html";
+function limparSessao(destino) {
+    fetch("/usuarios/logout", { method: "POST" }).finally(function () {
+        window.location = destino || "../login.html";
+    });
 }
 
 // carregamento (loading)
@@ -33,4 +45,3 @@ function finalizarAguardar(texto) {
         divErrosLogin.innerHTML = texto;
     }
 }
-

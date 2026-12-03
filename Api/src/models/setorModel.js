@@ -7,25 +7,17 @@ function listarPorEmpresa(empresaId) {
       s.nome,
       s.tempo_atencao_segundos,
       s.tempo_prolongado_segundos,
-      COALESCE(MAX(latest.duracao_segundos), 0) AS duracao_segundos
+      o.id AS ocorrenciaId,
+      COALESCE(o.duracao_segundos, 0) AS duracao_segundos,
+      o.data_hora_inicio,
+      o.data_hora_fim
     FROM setor s
     LEFT JOIN sensor sen
-      ON sen.fk_setor = s.id
-    LEFT JOIN (
-      SELECT o1.fk_sensor, o1.duracao_segundos
-      FROM ocorrencia o1
-      INNER JOIN (
-        SELECT fk_sensor, MAX(id) AS id
-        FROM ocorrencia
-        GROUP BY fk_sensor
-      ) ult
-        ON ult.fk_sensor = o1.fk_sensor
-       AND ult.id = o1.id
-    ) latest
-      ON latest.fk_sensor = sen.id
+        ON sen.fk_setor = s.id
+    LEFT JOIN ocorrencia o
+        ON o.fk_sensor = sen.id
     WHERE s.fk_empresa = ${empresaId}
-    GROUP BY s.id, s.nome, s.tempo_atencao_segundos, s.tempo_prolongado_segundos
-    ORDER BY s.id ASC
+    ORDER BY s.id ASC, o.id DESC;
   `;
 
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
@@ -44,6 +36,20 @@ function listarPorEmpresa(empresaId) {
       };
     });
   });
+}
+
+function listarPorEmpresaDashboard(idEmpresa) { // Setores do mercado específico -> FILTRO
+    console.log("ACESSEI O SETOR MODEL \n function listarPorEmpresa():", idEmpresa);
+
+    var instrucaoSql = `
+        SELECT id, nome
+        FROM setor
+        WHERE fk_empresa = 1
+          AND ativo = 1
+        ORDER BY nome;
+    `;
+    console.log("Executando a instrução SQL: \n" + instrucaoSql);
+    return database.executar(instrucaoSql);
 }
 
 function obterStatusSetor(duracaoSegundos, tempoAtencaoSegundos, tempoProlongadoSegundos) {
@@ -83,5 +89,6 @@ function editar(idSetor, tempoAtencaoSegundos, tempoProlongadoSegundos) {
 module.exports = {
   listarPorEmpresa,
   cadastrar,
-  editar
+  editar,
+  listarPorEmpresaDashboard
 };

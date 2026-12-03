@@ -1,17 +1,37 @@
 var setorModel = require("../models/setorModel");
 
 function listarPorEmpresa(req, res) {
-  var empresaId = req.params.empresaId;
+    var idEmpresa = req.params.empresaId;
 
-  setorModel.listarPorEmpresa(empresaId)
-    .then((resultado) => {
-      res.status(200).json(resultado);
-    })
-    .catch(function (erro) {
-      console.log(erro);
-      console.log("Houve um erro ao buscar os setores: ", erro.sqlMessage);
-      res.status(500).json(erro.sqlMessage);
-    });
+    setorModel.listarPorEmpresa(idEmpresa)
+        .then(function (resultado) {
+            if (resultado.length > 0) {
+                res.status(200).json(resultado);
+            } else {
+                res.status(204).send("Nenhum resultado encontrado!");
+            }
+        }).catch(function (erro) {
+            console.log(erro);
+            console.log("Houve um erro ao buscar os setores: ", erro.sqlMessage);
+            res.status(500).json(erro.sqlMessage);
+        });
+}
+
+function listarPorEmpresaDashboard(req, res) {
+    var idEmpresa = req.params.idEmpresa;
+
+    setorModel.listarPorEmpresaDashboard(idEmpresa)
+        .then(function (resultado) {
+            if (resultado.length > 0) {
+                res.status(200).json(resultado);
+            } else {
+                res.status(204).send("Nenhum resultado encontrado!");
+            }
+        }).catch(function (erro) {
+            console.log(erro);
+            console.log("Houve um erro ao buscar os setores: ", erro.sqlMessage);
+            res.status(500).json(erro.sqlMessage);
+        });
 }
 
 function cadastrar(req, res) {
@@ -88,5 +108,6 @@ function editar(req, res) {
 module.exports = {
   listarPorEmpresa,
   cadastrar,
-  editar
+  editar,
+  listarPorEmpresaDashboard
 };

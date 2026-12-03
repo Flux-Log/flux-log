@@ -12,7 +12,7 @@
     <title>Dashboard FluxLog - Operações</title>
 </head>
 
-<body onload="carregarEmpresas(); carregarEmpresasSelect(); carregarEmpresasSetorSelect(); validarPerfilAdmin()">
+<body onload="inicializarMercados(), carregarNomeAdm(), carregarEmpresas(), carregarEmpresasSetorSelect(), carregarEmpresasSelect(), esconderOpcoes()">
     <header class="header">
         <img src="../assets/logo-fluxlog-dashboard.png" alt="FluxLog">
     </header>
@@ -21,16 +21,15 @@
         <div class="menu">
             <span>GERAL</span>
             <nav>
-                <a href="#">Setores do Mercado</a>
-                <a href="./mercados.html" class="active">Operações</a>
-                <a href="#">Gráficos</a>
-                <a href="../index.html" onclick="sessionStorage.clear()">Sair</a>
+                <a href="./setores.html">Setores do Mercado</a>
+                <a href="./mercados.html" id="nav-operacoes" class="active">Operações</a>
+                <a href="../index.html" onclick="limparSessao('../index.html'); return false;">Sair</a>
             </nav>
         </div>
 
         <div class="dash-kpis">
             <div class="title-subtitle">
-                <h1>Olá, Gerente!</h1>
+                <h1 id="titulo-nome-adm"></h1>
                 <span>
                     Acompanhe as empresas cadastradas e veja os dados principais de cada operação.
                 </span>
@@ -77,7 +76,7 @@
             <div class="markets-wrapper">
                 <div class="btn-wrapper">
                     <button class="cadastroMercado" type="button" onclick="abrirModalMercado()">Cadastrar Mercado</button>
-                    <button class="cadastroFuncionario" type="button" onclick="abrirModalFuncionario()">Cadastrar Funcionário</button>
+                    <!-- <button class="cadastroFuncionario" type="button" onclick="abrirModalFuncionario()">Cadastrar Funcionário</button> -->
                     <button class="cadastroFuncionario" type="button" onclick="abrirModalSetor()">Cadastrar Setor</button>
                 </div>
 
@@ -235,9 +234,24 @@
         }
 
         function validarPerfilAdmin() {
-            if (sessionStorage.TIPO_USUARIO !== "adm") {
-                window.location = "./setores.html";
+            var perfil = sessionStorage.TIPO_USUARIO
+        }
+
+        async function inicializarMercados() {
+            var usuario = await validarPerfilAdmin();
+
+            if (!usuario) {
+                return;
             }
+
+            carregarEmpresas();
+            carregarEmpresasSelect();
+            carregarEmpresasSetorSelect();
+        }
+
+        function carregarNomeAdm(){
+            var name = sessionStorage.NOME_USUARIO
+            document.getElementById("titulo-nome-adm").innerHTML = `Olá, ${name}`
         }
 
         function obterClasseStatus(statusMercado) {
@@ -257,7 +271,8 @@
             let atencao = 0;
             let normal = 0;
 
-            operacoes.forEach((operacao) => {
+            for (var i = 0; i < operacoes.length; i++) {
+                var operacao = operacoes[i];
                 if (operacao.status_mercado === "Congestionado") {
                     congestionado++;
                 } else if (operacao.status_mercado === "Atenção") {
@@ -265,7 +280,7 @@
                 } else {
                     normal++;
                 }
-            });
+            }
 
             kpi_congestionado.innerHTML = congestionado;
             kpi_atencao.innerHTML = atencao;
@@ -273,7 +288,9 @@
         }
 
         function carregarEmpresas() {
-            fetch("/empresas/operacoes", { cache: "no-store" })
+            var id = sessionStorage.ID_EMPRESA
+
+            fetch(`/empresas/${id}/operacoes`, { cache: "no-store" })
                 .then((resposta) => {
                     if (!resposta.ok) {
                         throw new Error("Falha ao carregar operações");
@@ -297,12 +314,14 @@
                     document.getElementById("empty_state").style.display = "none";
                     atualizarKpis(operacoes);
 
-                    operacoes.forEach((operacao) => {
+                    for (var i = 0; i < operacoes.length; i++) {
+                        var operacao = operacoes[i];
                         divMercados.innerHTML += `
                             <div class="card-mercado ${obterClasseStatus(operacao.status_mercado)}" data-id="${operacao.id}" data-nome="${encodeURIComponent(operacao.nome_fantasia)}">
                                 <div class="card-mercado-header">
                                     <div class="card-mercado-header-nome">
                                         <h3>${operacao.nome_fantasia}</h3>
+                                        <h3>ID: ${operacao.id}</h3>
                                         <span class="card-mercado-acessar">Acessar mercado →</span>
                                     </div>
 
@@ -325,7 +344,7 @@
                                 </div>
                             </div>
                         `;
-                    });
+                    }
                 })
                 .catch((erro) => {
                     document.getElementById("empty_state").style.display = "none";
@@ -339,7 +358,9 @@
         }
 
         function carregarEmpresasSelect() {
-            fetch("/empresas/listar", { cache: "no-store" })
+            var id = sessionStorage.ID_EMPRESA;
+
+            fetch(`/empresas/${id}/listar`, { cache: "no-store" })
                 .then((resposta) => {
                     if (!resposta.ok) {
                         throw new Error("Falha ao carregar empresas para seleção");
@@ -348,42 +369,52 @@
                     return resposta.json();
                 })
                 .then((empresas) => {
-                    sel_empresaFuncionario.innerHTML = `<option value="">Selecione uma empresa</option>`;
+                    var selectEmpresa = document.getElementById("sel_empresaFuncionario");
 
-                    empresas.forEach((empresa) => {
+                    for (var i = 0; i < empresas.length; i++) {
+                        var empresa = empresas[i];
                         sel_empresaFuncionario.innerHTML += `
                             <option value="${empresa.id}">${empresa.nome_fantasia}</option>
                         `;
-                    });
+                    }
                 })
                 .catch((erro) => console.error(erro));
         }
 
+        function esconderOpcoes(){
+            var perfil = sessionStorage.TIPO_USUARIO
+
+            if (perfil == "comum") {
+                document.getElementById("nav-operacoes").style.display = "none"
+            }
+        }
+
         function carregarEmpresasSetorSelect() {
-            fetch("/empresas/listar", { cache: "no-store" })
+            var id = sessionStorage.ID_EMPRESA;
+
+            fetch(`/empresas/${id}/listar`, { cache: "no-store" })
                 .then((resposta) => {
                     if (!resposta.ok) {
-                        throw new Error("Falha ao carregar mercados para seleção");
+                        throw new Error("Falha ao carregar empresas para seleção");
                     }
 
                     return resposta.json();
                 })
                 .then((empresas) => {
-                    sel_empresaSetor.innerHTML = `<option value="">Selecione um mercado</option>`;
+                    var selectEmpresa = document.getElementById("sel_empresaSetor");
 
-                    empresas.forEach((empresa) => {
+                    for (var i = 0; i < empresas.length; i++) {
+                        var empresa = empresas[i];
                         sel_empresaSetor.innerHTML += `
                             <option value="${empresa.id}">${empresa.nome_fantasia}</option>
                         `;
-                    });
+                    }
                 })
                 .catch((erro) => console.error(erro));
         }
 
         function abrirSetoresDoMercado(idEmpresa, nomeFantasia) {
-            localStorage.setItem("mercadoSelecionadoId", idEmpresa);
-            localStorage.setItem("mercadoSelecionadoNome", nomeFantasia);
-            window.location.href = "/dashboard/setores.html";
+            window.location.href = "/dashboard/setores.html?empresaId=" + encodeURIComponent(idEmpresa);
         }
 
         function cadastrarMercado() {
@@ -398,12 +429,14 @@
                 return;
             }
 
+            var matriz = sessionStorage.ID_EMPRESA
             const corpo = {
                 nomeFantasiaServer: ipt_nomeFantasia.value,
                 razaoSocialServer: ipt_razaoSocial.value,
                 cnpjServer: ipt_cnpj.value,
                 logradouroServer: ipt_logradouro.value,
-                cepServer: ipt_cep.value
+                cepServer: ipt_cep.value,
+                matrizServer: matriz
             };
 
             fetch("/empresas/cadastrar-mercado", {
@@ -425,8 +458,7 @@
             .then(() => {
                 fecharModalMercado();
                 carregarEmpresas();
-                carregarEmpresasSelect();
-                carregarEmpresasSetorSelect();
+                // carregarEmpresasSetorSelect();
                 ipt_nomeFantasia.value = "";
                 ipt_razaoSocial.value = "";
                 ipt_cnpj.value = "";
