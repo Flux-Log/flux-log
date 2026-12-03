@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="./graficos.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+
+    <title>Dashboard FluxLog</title>
+</head>
+
+<body>
+    <header class="header">
+        <img src="./assets/logo-fluxlog-dashboard.png" alt="">
+    </header>
+
+    <main>
+        <div class="menu">
+            <span>GERAL</span>
+            <nav>
+                <a href="./setores.html">Setores do Mercado</a>
+                <a href="./mercados.html">Operações</a>
+                <a href="./graficos.html" class="active">Gráficos</a>
+            </nav>
+        </div>
+
+        <div class="dash-kpis">
+            <div class="title-subtitle">
+                <h3>Gráficos de ocorrências por mercado</h3>
+                <span>Análise semanal por tempo comprometido, setor crítico e horário de pico.</span>
+            </div>
+
+            <div class="filtro">
+                <label for="select_setor">Setor:</label>
+                <select id="select_setor">
+                    <option value="0">Todos os setores</option>
+                </select>
+            </div>
+
+            <div class="kpis">
+                <div class="kpi-01">
+                    <span>Tempo total do mercado em congestionamento</span>
+                    <div class="sector-amount">
+                        <h2 class="amount-attention" id="kpi_tempo_valor">Sem dados</h2>
+                        <h4 id="kpi_tempo_variacao">Período: --/-- a --/--</h4>
+                    </div>
+                </div>
+
+                <div class="kpi-02">
+                    <span>Setor com mais ocorrências prolongadas</span>
+                    <div class="sector-amount">
+                        <h2 class="amount-danger" id="kpi_setor_nome">Sem dados</h2>
+                        <h4 id="kpi_setor_valor">0 ocorrências prolongadas na semana atual</h4>
+                    </div>
+                </div>
+
+                <div class="kpi-03">
+                    <span>Horário de pico de ocorrências prolongadas</span>
+                    <div class="sector-amount">
+                        <h2 class="amount-danger" id="kpi_pico_valor">Sem dados</h2>
+                        <h4 id="kpi_pico_total">Sem dados da semana atual</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="title-graph">
+                <h3>Comportamento de ocorrências por setor (semana atual x semana anterior)</h3>
+                <div class="graphs">
+                    <div class="graph-wrapper">
+                        <canvas id="grafico_linha"></canvas>
+                    </div>
+                    <div class="graph-wrapper">
+                        <canvas id="grafico_barra"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // O projeto usa sessionStorage.EMPRESA_ID; confirmar a chave caso o grupo altere o login.
+        var idEmpresa = localStorage.getItem("mercadoSelecionadoId") || sessionStorage.EMPRESA_ID;
+
+        var selectSetor = document.getElementById("select_setor");
+
+        var kpiTempoValor = document.getElementById("kpi_tempo_valor");
+        var kpiTempoVariacao = document.getElementById("kpi_tempo_variacao");
+        var kpiSetorNome = document.getElementById("kpi_setor_nome");
+        var kpiSetorValor = document.getElementById("kpi_setor_valor");
+        var kpiPicoValor = document.getElementById("kpi_pico_valor");
+        var kpiPicoTotal = document.getElementById("kpi_pico_total");
+
+        var paletaSetores = [
+            "rgb(15, 28, 38)",
+            "rgb(255, 123, 0)",
+            "rgb(14, 165, 168)"
+        ];
+
+        var mapaCorPorSetor = {};
+        var dadosSetores = [];
+        var dadosPorHora = [];
+        var dadosComparativo = [];
+
+        var graficoLinha = null;
+        var graficoBarra = null;
+
+        if (window.ChartDataLabels) {
+            Chart.register(ChartDataLabels);
+        }
+
+        function fetchJson(url) {
+            return fetch(url, { cache: "no-store" }).then(function (resposta) {
+                if (resposta.status === 204) {
+                    return null;
+                }
+
+                if (!resposta.ok) {
+                    return resposta.text().then(function (texto) {
+                        throw new Error(texto || "Falha ao carregar dados");
+                    });
+                }
+
+                return resposta.json();
+            });
+        }
+
+        function segundosParaTexto(segundos) {
+            var valor = Number(segundos) || 0;
+            var horas = Math.floor(valor / 3600);
+            var minutos = Math.floor((valor % 3600) / 60);
+
+            if (horas > 0) {
+                return `${horas}h ${minutos}min`;
+            }
+
+            return `${minutos}min`;
+        }
+
+        function textoCongestionamentoMercado(segundos) {
+            var valor = Number(segundos) || 0;
+            var horas = Math.floor(valor / 3600);
+            var minutos = Math.floor((valor % 3600) / 60);
+
+            if (horas > 0) {
+                return `${horas}h ${minutos}min de congestionamento somando todos os setores`;
+            }
+
+            return `${minutos} minutos de congestionamento somando todos os setores`;
+        }
+
+        function obterIntervaloSemanaAtualTexto() {
+            var hoje = new Date();
+            var diaSemana = hoje.getDay();
+            var diferencaParaSegunda = diaSemana === 0 ? 6 : diaSemana - 1;
+
+            var inicio = new Date(hoje);
+            inicio.setDate(hoje.getDate() - diferencaParaSegunda);
+
+            var fim = new Date(inicio);
+            fim.setDate(inicio.getDate() + 6);
+
+            function formatarData(data) {
+                var dia = String(data.getDate()).padStart(2, "0");
+                var mes = String(data.getMonth() + 1).padStart(2, "0");
+                return `${dia}/${mes}`;
+            }
+
+            return `${formatarData(inicio)} a ${formatarData(fim)}`;
+        }
+
+        function atribuirCoresSetores(setores) {
+            mapaCorPorSetor = {};
+
+            (setores || []).forEach(function (setor, indice) {
+                mapaCorPorSetor[String(setor.id)] = paletaSetores[indice % paletaSetores.length];
+            });
+        }
+
+        function preencherSeletorSetores(setores) {
+            selectSetor.innerHTML = '<option value="0">Todos os setores</option>';
+
+            (setores || []).forEach(function (setor) {
+                selectSetor.innerHTML += `<option value="${setor.id}">${setor.nome}</option>`;
+            });
+        }
+
+        function renderizarKpiTempo(tempoComprometido) {
+            var intervaloSemana = obterIntervaloSemanaAtualTexto();
+
+            if (!tempoComprometido) {
+                kpiTempoValor.innerHTML = "0 min";
+                kpiTempoValor.className = "amount-attention";
+                kpiTempoVariacao.innerHTML = `Período: ${intervaloSemana}`;
+                return;
+            }
+
+            var tempoAtual = Number(tempoComprometido.tempoAtual) || 0;
+            var minutosTotais = Math.round(tempoAtual / 60);
+
+            kpiTempoValor.innerHTML = `${minutosTotais} min`;
+            kpiTempoValor.className = "amount-danger";
+            kpiTempoVariacao.innerHTML = `Período: ${intervaloSemana}`;
+        }
+
+        function renderizarKpiSetorCritico(setorCritico) {
+            if (!setorCritico) {
+                kpiSetorNome.innerHTML = "Sem dados";
+                kpiSetorValor.innerHTML = "0 ocorrências prolongadas na semana atual";
+                return;
+            }
+
+            kpiSetorNome.innerHTML = setorCritico.setor || "Sem dados";
+            kpiSetorValor.innerHTML = `${Number(setorCritico.total) || 0} ocorrências prolongadas na semana atual (acima do limite configurado).`;
+        }
+
+        function renderizarKpiHorarioPico(horarioPico) {
+            kpiPicoValor.className = "amount-danger";
+
+            if (!horarioPico || horarioPico.hora == null) {
+                kpiPicoValor.innerHTML = "Sem dados";
+                kpiPicoTotal.innerHTML = "Sem ocorrências prolongadas na semana atual.";
+                return;
+            }
+
+            var hora = Number(horarioPico.hora);
+            var proximaHora = hora + 1;
+            var intervaloSemana = obterIntervaloSemanaAtualTexto();
+
+            kpiPicoValor.innerHTML = `${hora}h às ${proximaHora}h`;
+            kpiPicoTotal.innerHTML = `De ${intervaloSemana}, ocorreram ${Number(horarioPico.total) || 0} ocorrências prolongadas (acima do limite escolhido) nesse intervalo.`;
+        }
+
+        function obterSetoresFiltrados() {
+            var idSetorSelecionado = Number(selectSetor.value);
+
+            if (!idSetorSelecionado || idSetorSelecionado === 0) {
+                return dadosSetores;
+            }
+
+            return (dadosSetores || []).filter(function (setor) {
+                return Number(setor.id) === idSetorSelecionado;
+            });
+        }
+
+        function renderizarGraficoPorHora() {
+            var setoresFiltrados = obterSetoresFiltrados();
+            var labelsHoras = [];
+            var datasets = [];
+
+            for (var h = 0; h < 24; h++) {
+                labelsHoras.push(`${h}h`);
+            }
+
+            (setoresFiltrados || []).forEach(function (setor) {
+                var idSetor = Number(setor.id);
+                var valores = new Array(24).fill(0);
+
+                (dadosPorHora || []).forEach(function (item) {
+                    if (Number(item.idSetor) !== idSetor) {
+                        return;
+                    }
+
+                    var hora = Number(item.hora);
+                    if (hora >= 0 && hora <= 23) {
+                        valores[hora] = Number(item.total) || 0;
+                    }
+                });
+
+                datasets.push({
+                    label: setor.nome,
+                    data: valores,
+                    borderColor: mapaCorPorSetor[String(setor.id)] || paletaSetores[0],
+                    backgroundColor: "transparent",
+                    borderWidth: 3,
+                    tension: 0.25,
+                    fill: false,
+                    pointRadius: 0
+                });
+            });
+
+            if (graficoLinha) {
+                graficoLinha.destroy();
+            }
+
+            var ctxLinha = document.getElementById("grafico_linha");
+            graficoLinha = new Chart(ctxLinha, {
+                type: "line",
+                data: {
+                    labels: labelsHoras,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: "Gráfico 1 - Ocorrências prolongadas por hora (uma linha por setor)"
+                        },
+                        legend: {
+                            display: true,
+                            position: "top"
+                        },
+                        datalabels: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (contexto) {
+                                    return `${contexto.dataset.label}: ${contexto.raw} ocorrências prolongadas`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: "Hora do dia"
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: "Ocorrências prolongadas"
+                            },
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderizarGraficoComparativo() {
+            var setoresFiltrados = obterSetoresFiltrados();
+            var labels = [];
+            var valoresSemanaAnterior = [];
+            var valoresSemanaAtual = [];
+
+            (setoresFiltrados || []).forEach(function (setor) {
+                var itemComparativo = (dadosComparativo || []).find(function (item) {
+                    return Number(item.idSetor) === Number(setor.id);
+                });
+
+                labels.push(setor.nome);
+                valoresSemanaAnterior.push(itemComparativo ? Number(itemComparativo.semanaAnterior) || 0 : 0);
+                valoresSemanaAtual.push(itemComparativo ? Number(itemComparativo.semanaAtual) || 0 : 0);
+            });
+
+            if (graficoBarra) {
+                graficoBarra.destroy();
+            }
+
+            var ctxBarra = document.getElementById("grafico_barra");
+            graficoBarra = new Chart(ctxBarra, {
+                type: "bar",
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: "Semana anterior",
+                            data: valoresSemanaAnterior,
+                            backgroundColor: "rgb(255, 123, 0)",
+                            borderColor: "rgb(255, 123, 0)",
+                            borderWidth: 1
+                        },
+                        {
+                            label: "Semana atual",
+                            data: valoresSemanaAtual,
+                            backgroundColor: "rgb(15, 28, 38)",
+                            borderColor: "rgb(15, 28, 38)",
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: "Gráfico 2 - Comparativo de ocorrências por setor: semana anterior x semana atual"
+                        },
+                        legend: {
+                            display: true,
+                            position: "top"
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (contexto) {
+                                    return `${contexto.dataset.label}: ${contexto.raw} ocorrências`;
+                                }
+                            }
+                        },
+                        datalabels: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: "Setores do mercado"
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: "Quantidade de ocorrências"
+                            },
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderizarGraficos() {
+            renderizarGraficoPorHora();
+            renderizarGraficoComparativo();
+        }
+
+        function carregarKpis() {
+            Promise.all([
+                fetchJson(`/graficos/tempo-comprometido/${idEmpresa}`),
+                fetchJson(`/graficos/setor-critico/${idEmpresa}`),
+                fetchJson(`/graficos/horario-pico/${idEmpresa}`)
+            ]).then(function (respostas) {
+                renderizarKpiTempo(respostas[0]);
+                renderizarKpiSetorCritico(respostas[1]);
+                renderizarKpiHorarioPico(respostas[2]);
+            }).catch(function (erro) {
+                console.log(erro);
+            });
+        }
+
+        function carregarGraficos() {
+            Promise.all([
+                fetchJson(`/graficos/setores/${idEmpresa}`),
+                fetchJson(`/graficos/por-hora/${idEmpresa}`),
+                fetchJson(`/graficos/comparativo-semanas/${idEmpresa}`)
+            ]).then(function (respostas) {
+                dadosSetores = respostas[0] || [];
+                dadosPorHora = respostas[1] || [];
+                dadosComparativo = respostas[2] || [];
+
+                preencherSeletorSetores(dadosSetores);
+                atribuirCoresSetores(dadosSetores);
+                renderizarGraficos();
+            }).catch(function (erro) {
+                console.log(erro);
+            });
+        }
+
+        function iniciarDashboardGraficos() {
+            if (!idEmpresa) {
+                alert("Não foi possível identificar o mercado para carregar os gráficos.");
+                return;
+            }
+
+            selectSetor.addEventListener("change", function () {
+                renderizarGraficos();
+            });
+
+            carregarKpis();
+            carregarGraficos();
+        }
+
+        iniciarDashboardGraficos();
+    </script>
+</body>
+
+</html>

@@ -1,303 +1,540 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <title>Dashboard FluxLog</title>
+    <link rel="stylesheet" href="../css/fluxlog-dashboard.css">
+    <title>Dashboard FluxLog - Operações</title>
 </head>
 
-<body>
+<body onload="carregarEmpresas(); carregarEmpresasSelect(); carregarEmpresasSetorSelect(); validarPerfilAdmin()">
     <header class="header">
-        <img src="./assets/logo-fluxlog-dashboard.png" alt="">
+        <img src="../assets/logo-fluxlog-dashboard.png" alt="FluxLog">
     </header>
+
     <main>
         <div class="menu">
             <span>GERAL</span>
             <nav>
-                <a href="./dashboard.html">Início</a>
-                <a href="./mercados.html" class="active">Mercados</a>
-                <a href="./historico.html">Histórico</a>
+                <a href="#">Setores do Mercado</a>
+                <a href="./mercados.html" class="active">Operações</a>
+                <a href="./graficos.html">Gráficos</a>
+                <a href="../index.html" onclick="sessionStorage.clear()">Sair</a>
             </nav>
         </div>
+
         <div class="dash-kpis">
             <div class="title-subtitle">
-                <h1>
-                    Olá, Gerente!
-                </h1>
+                <h1>Olá, Gerente!</h1>
                 <span>
-                    Veja agora quais setores estão com maior tempo de congestionamento nos respectivos mercados
+                    Acompanhe as empresas cadastradas e veja os dados principais de cada operação.
                 </span>
             </div>
-            <div class="kpis"> 
-                <div class="kpi-01">
-                    <span>Prolongado</span> 
-                    <div class="sector-amount">
-                        <h2 class="amount-danger">Mais que 5 minutos</h2>
+
+            <div class="kpis">
+                <div class="kpi-01 kpi-status">
+                    <div class="kpi-faixa faixa-congestionado"></div>
+                    <div class="kpi-status-info">
+                        <span class="kpi-titulo">Congestionamento Prolongado</span>
+                        <h2 class="amount-danger">Acima do limite de congestionamento do setor</h2>
+                    </div>
+                    <div class="kpi-contagem">
+                        <strong id="kpi_congestionado">0</strong>
+                        mercado(s) nesse estado
                     </div>
                 </div>
 
-                <div class="kpi-01">
-                    <span>Atenção</span>
-                    <div class="sector-amount">
-                        <h2 class="amount-attention">Maior que 2 e menor que 5 minutos</h2>
+                <div class="kpi-01 kpi-status">
+                    <div class="kpi-faixa faixa-atencao"></div>
+                    <div class="kpi-status-info">
+                        <span class="kpi-titulo">Status Atenção</span>
+                        <h2 class="amount-attention">Acima do limite de atenção do setor</h2>
+                    </div>
+                    <div class="kpi-contagem">
+                        <strong id="kpi_atencao">0</strong>
+                        mercado(s) nesse estado
                     </div>
                 </div>
 
-                <div class="kpi-01">
-                    <span>Normal</span>
-                    <div class="sector-amount">
-                        <h2 class="amount-success">Menor que 2 minutos</h2>
+                <div class="kpi-01 kpi-status">
+                    <div class="kpi-faixa faixa-normal"></div>
+                    <div class="kpi-status-info">
+                        <span class="kpi-titulo">Status Normal</span>
+                        <h2 class="amount-success">Abaixo do limite de atenção do setor</h2>
+                    </div>
+                    <div class="kpi-contagem">
+                        <strong id="kpi_normal">0</strong>
+                        mercado(s) nesse estado
                     </div>
                 </div>
-
             </div>
 
             <div class="markets-wrapper">
-
                 <div class="btn-wrapper">
-                    <button class="cadastroMercado" onclick="abrirModalMercado()">
-                        Cadastrar Mercado
-                    </button>
-
-                    <button class="cadastroFuncionario" onclick="abrirModalFuncionario()">
-                        Cadastrar Funcionário
-                    </button>
+                    <button class="cadastroMercado" type="button" onclick="abrirModalMercado()">Cadastrar Mercado</button>
+                    <button class="cadastroFuncionario" type="button" onclick="abrirModalFuncionario()">Cadastrar Funcionário</button>
+                    <button class="cadastroFuncionario" type="button" onclick="abrirModalSetor()">Cadastrar Setor</button>
                 </div>
 
-                <div class="empty-state">
-                    <span>Você ainda não possui mercados cadastrados</span>
+                <div class="lista-cadastros">
+                    <h2>Empresas cadastradas</h2>
+
+                    <div id="div_mercados"></div>
+                </div>
+
+                <div class="empty-state" id="empty_state">
+                    <span>Visual inicial da aba Operações em construção.</span>
                 </div>
             </div>
-
         </div>
     </main>
 
-    <!-- Modal Mercado -->
     <div id="modal_mercado" class="modal">
         <div class="modal-content">
-            <div>
-                <button onclick="fecharModalMercado()">X</button>
+            <div class="modal-header">
+                <div>
+                    <h2>Cadastrar Mercado</h2>
+                    <p>Preencha os dados principais do mercado.</p>
+                </div>
+
+                <button class="btn-fechar" type="button" onclick="fecharModalMercado()" aria-label="Fechar modal">×</button>
             </div>
 
-            <h2>Cadastrar Mercado</h2>
+            <div class="formulario">
+                <label for="ipt_nomeFantasia">Nome fantasia</label>
+                <input type="text" id="ipt_nomeFantasia" placeholder="Ex.: Mercado Central">
 
-            <label for="ipt_nomeMercado">Nome do mercado</label>
-            <input type="text" id="ipt_nomeMercado">
+                <label for="ipt_razaoSocial">Razão social</label>
+                <input type="text" id="ipt_razaoSocial" placeholder="Ex.: Mercado Central S/A">
 
-            <label for="ipt_cnpj">CPNJ</label>
-            <input type="text" id="ipt_cnpj">
+                <label for="ipt_cnpj">CNPJ</label>
+                <input type="text" id="ipt_cnpj" placeholder="Somente números">
 
-            <label for="ipt_qtdSetores">Quantidade de setores</label>
-            <input type="text" id="ipt_qtdSetores">
+                <label for="ipt_logradouro">Endereço</label>
+                <input type="text" id="ipt_logradouro" placeholder="Rua, número e bairro">
 
-            <label for="ipt_endereco">Endereço</label>
-            <input type="text" id="ipt_endereco">
+                <label for="ipt_cep">CEP</label>
+                <input type="text" id="ipt_cep" placeholder="Somente números">
+            </div>
 
-            <label for="ipt_tempoAtencao">Tempo total em Atenção (min)</label>
-            <input type="text" id="ipt_tempoAtencao">
-
-            <label for="ipt_tempoAlerta">Tempo total em Alerta (min)</label>
-            <input type="text" id="ipt_tempoAlerta">
-
-            <label for="ipt_tempoNormal">Tempo total em Normal (min)</label>
-            <input type="text" id="ipt_tempoNormal">
-
-            <button onclick="cadastrarMercado()">Cadastrar</button>
+            <div class="modal-footer">
+                <button class="btn-cancelar" type="button" onclick="fecharModalMercado()">Cancelar</button>
+                <button class="btn-confirmar" type="button" onclick="cadastrarMercado()">Cadastrar mercado</button>
+            </div>
         </div>
     </div>
 
-    <div>
-        <h1>Mercados cadastrados</h1>
-        <div id="div_mercados"></div>
-    </div>
-
-    <!-- Modal Funcionário -->
     <div id="modal_funcionario" class="modal">
         <div class="modal-content">
-            <div>
-                <button onclick="fecharModalFuncionario()">X</button>
+            <div class="modal-header">
+                <div>
+                    <h2>Cadastrar Funcionário</h2>
+                    <p>Preencha os dados do funcionário e selecione a empresa.</p>
+                </div>
+
+                <button class="btn-fechar" type="button" onclick="fecharModalFuncionario()" aria-label="Fechar modal">×</button>
             </div>
 
-            <h2>Cadastrar Funcionário</h2>
+            <div class="formulario">
+                <label for="ipt_nomeFuncionario">Nome completo</label>
+                <input type="text" id="ipt_nomeFuncionario" placeholder="Ex.: Henrique Silva">
 
-            <label for="ipt_nomeFuncionario">Nome completo</label>
-            <input type="text" id="ipt_nomeFuncionario">
+                <label for="ipt_emailFuncionario">E-mail</label>
+                <input type="text" id="ipt_emailFuncionario" placeholder="funcionario@email.com">
 
-            <label for="ipt_emailFuncionario">Email</label>
-            <input type="text" id="ipt_emailFuncionario">
+                <label for="ipt_senhaFuncionario">Senha</label>
+                <input type="password" id="ipt_senhaFuncionario" placeholder="Mínimo de 8 caracteres">
 
-            <label for="ipt_senhaFuncionario">Senha</label>
-            <input type="password" id="ipt_senhaFuncionario">
+                <label for="sel_empresaFuncionario">Empresa</label>
+                <select id="sel_empresaFuncionario">
+                    <option value="">Selecione uma empresa</option>
+                </select>
+            </div>
 
-            <label for="ipt_cargoFuncionario">Cargo</label>
-            <input type="text" id="ipt_cargoFuncionario">
-
-            <label for="ipt_mercado">Mercado</label>
-            <select id="ipt_mercado"></select>
-
-            <button onclick="cadastrarFuncionario()">Cadastrar</button>
+            <div class="modal-footer">
+                <button class="btn-cancelar" type="button" onclick="fecharModalFuncionario()">Cancelar</button>
+                <button class="btn-confirmar" type="button" onclick="cadastrarFuncionario()">Cadastrar funcionário</button>
+            </div>
         </div>
     </div>
 
-    <div>
-        <h1>Funcionarios cadastrados</h1>
-        <div id="div_funcionario"></div>
+    <div id="modal_setor" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2>Cadastrar Setor</h2>
+                    <p>Informe os minutos em que o setor passa de normal para atenção e de atenção para prolongado.</p>
+                </div>
+
+                <button class="btn-fechar" type="button" onclick="fecharModalSetor()" aria-label="Fechar modal">×</button>
+            </div>
+
+            <div class="formulario">
+                <label for="ipt_nomeSetor">Título do setor</label>
+                <input type="text" id="ipt_nomeSetor" placeholder="Ex.: Limpeza">
+
+                <label for="ipt_tempoAtencao">A partir de quantos minutos o setor entra em atenção?</label>
+                <input type="number" id="ipt_tempoAtencao" placeholder="Padrão: 2">
+
+                <label for="ipt_tempoProlongado">A partir de quantos minutos o setor entra em prolongado?</label>
+                <input type="number" id="ipt_tempoProlongado" placeholder="Padrão: 5">
+
+                <label for="sel_empresaSetor">Mercado</label>
+                <select id="sel_empresaSetor">
+                    <option value="">Selecione um mercado</option>
+                </select>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-cancelar" type="button" onclick="fecharModalSetor()">Cancelar</button>
+                <button class="btn-confirmar" type="button" onclick="cadastrarSetor()">Cadastrar setor</button>
+            </div>
+        </div>
     </div>
 
+    <script>
+        const divMercados = document.getElementById("div_mercados");
+
+        divMercados.addEventListener("click", function (event) {
+            const cardMercado = event.target.closest(".card-mercado");
+
+            if (!cardMercado) {
+                return;
+            }
+
+            abrirSetoresDoMercado(cardMercado.dataset.id, decodeURIComponent(cardMercado.dataset.nome));
+        });
+
+        function abrirModalMercado() {
+            modal_mercado.style.display = "flex";
+        }
+
+        function fecharModalMercado() {
+            modal_mercado.style.display = "none";
+        }
+
+        function abrirModalFuncionario() {
+            modal_funcionario.style.display = "flex";
+        }
+
+        function fecharModalFuncionario() {
+            modal_funcionario.style.display = "none";
+        }
+
+        function abrirModalSetor() {
+            modal_setor.style.display = "flex";
+        }
+
+        function fecharModalSetor() {
+            modal_setor.style.display = "none";
+        }
+
+        function validarPerfilAdmin() {
+            if (sessionStorage.TIPO_USUARIO !== "adm") {
+                window.location = "./setores.html";
+            }
+        }
+
+        function obterClasseStatus(statusMercado) {
+            if (statusMercado === "Congestionado") {
+                return "card-cor-congestionado";
+            }
+
+            if (statusMercado === "Atenção") {
+                return "card-cor-atencao";
+            }
+
+            return "card-cor-normal";
+        }
+
+        function atualizarKpis(operacoes) {
+            let congestionado = 0;
+            let atencao = 0;
+            let normal = 0;
+
+            operacoes.forEach((operacao) => {
+                if (operacao.status_mercado === "Congestionado") {
+                    congestionado++;
+                } else if (operacao.status_mercado === "Atenção") {
+                    atencao++;
+                } else {
+                    normal++;
+                }
+            });
+
+            kpi_congestionado.innerHTML = congestionado;
+            kpi_atencao.innerHTML = atencao;
+            kpi_normal.innerHTML = normal;
+        }
+
+        function carregarEmpresas() {
+            fetch("/empresas/operacoes", { cache: "no-store" })
+                .then((resposta) => {
+                    if (!resposta.ok) {
+                        throw new Error("Falha ao carregar operações");
+                    }
+
+                    return resposta.json();
+                })
+                .then((operacoes) => {
+                    divMercados.innerHTML = "";
+
+                    if (!operacoes || operacoes.length === 0) {
+                        document.getElementById("empty_state").style.display = "flex";
+                        divMercados.innerHTML = `
+                            <div class="empty-state">
+                                <span>Nenhuma empresa cadastrada no momento.</span>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    document.getElementById("empty_state").style.display = "none";
+                    atualizarKpis(operacoes);
+
+                    operacoes.forEach((operacao) => {
+                        divMercados.innerHTML += `
+                            <div class="card-mercado ${obterClasseStatus(operacao.status_mercado)}" data-id="${operacao.id}" data-nome="${encodeURIComponent(operacao.nome_fantasia)}">
+                                <div class="card-mercado-header">
+                                    <div class="card-mercado-header-nome">
+                                        <h3>${operacao.nome_fantasia}</h3>
+                                        <span class="card-mercado-acessar">Acessar mercado →</span>
+                                    </div>
+
+                                    <span class="card-mercado-status ${operacao.status_mercado === 'Congestionado' ? 'status-congestionado' : operacao.status_mercado === 'Atenção' ? 'status-atencao' : 'status-normal'}">
+                                        ${operacao.status_mercado}
+                                    </span>
+                                </div>
+
+                                <div class="card-mercado-detalhes">
+                                    <p class="card-mercado-linha">
+                                        <strong>CNPJ:</strong> ${operacao.cnpj}
+                                        <strong>Endereço:</strong> ${operacao.endereco}
+                                    </p>
+                                    <p class="card-mercado-linha">
+                                        <strong>${operacao.total_setores}</strong> setores cadastrados
+                                    </p>
+                                    <div class="card-mercado-funcionario ${operacao.possui_funcionario === 'Sim' ? 'func-cadastrado' : 'func-nao-cadastrado'}">
+                                        Funcionário: ${operacao.possui_funcionario === 'Sim' ? 'cadastrado' : 'ainda não cadastrado'}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                })
+                .catch((erro) => {
+                    document.getElementById("empty_state").style.display = "none";
+                    divMercados.innerHTML = `
+                        <div class="empty-state">
+                            <span>Não foi possível carregar as empresas.</span>
+                        </div>
+                    `;
+                    console.error(erro);
+                });
+        }
+
+        function carregarEmpresasSelect() {
+            fetch("/empresas/listar", { cache: "no-store" })
+                .then((resposta) => {
+                    if (!resposta.ok) {
+                        throw new Error("Falha ao carregar empresas para seleção");
+                    }
+
+                    return resposta.json();
+                })
+                .then((empresas) => {
+                    sel_empresaFuncionario.innerHTML = `<option value="">Selecione uma empresa</option>`;
+
+                    empresas.forEach((empresa) => {
+                        sel_empresaFuncionario.innerHTML += `
+                            <option value="${empresa.id}">${empresa.nome_fantasia}</option>
+                        `;
+                    });
+                })
+                .catch((erro) => console.error(erro));
+        }
+
+        function carregarEmpresasSetorSelect() {
+            fetch("/empresas/listar", { cache: "no-store" })
+                .then((resposta) => {
+                    if (!resposta.ok) {
+                        throw new Error("Falha ao carregar mercados para seleção");
+                    }
+
+                    return resposta.json();
+                })
+                .then((empresas) => {
+                    sel_empresaSetor.innerHTML = `<option value="">Selecione um mercado</option>`;
+
+                    empresas.forEach((empresa) => {
+                        sel_empresaSetor.innerHTML += `
+                            <option value="${empresa.id}">${empresa.nome_fantasia}</option>
+                        `;
+                    });
+                })
+                .catch((erro) => console.error(erro));
+        }
+
+        function abrirSetoresDoMercado(idEmpresa, nomeFantasia) {
+            localStorage.setItem("mercadoSelecionadoId", idEmpresa);
+            localStorage.setItem("mercadoSelecionadoNome", nomeFantasia);
+            window.location.href = "/dashboard/setores.html";
+        }
+
+        function cadastrarMercado() {
+            if (
+                ipt_nomeFantasia.value.trim() === "" ||
+                ipt_razaoSocial.value.trim() === "" ||
+                ipt_cnpj.value.trim() === "" ||
+                ipt_logradouro.value.trim() === "" ||
+                ipt_cep.value.trim() === ""
+            ) {
+                alert("Preencha todos os campos do mercado.");
+                return;
+            }
+
+            const corpo = {
+                nomeFantasiaServer: ipt_nomeFantasia.value,
+                razaoSocialServer: ipt_razaoSocial.value,
+                cnpjServer: ipt_cnpj.value,
+                logradouroServer: ipt_logradouro.value,
+                cepServer: ipt_cep.value
+            };
+
+            fetch("/empresas/cadastrar-mercado", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(corpo)
+            })
+            .then((resposta) => {
+                if (!resposta.ok) {
+                    return resposta.text().then((texto) => {
+                        throw new Error(texto);
+                    });
+                }
+
+                return resposta.json();
+            })
+            .then(() => {
+                fecharModalMercado();
+                carregarEmpresas();
+                carregarEmpresasSelect();
+                carregarEmpresasSetorSelect();
+                ipt_nomeFantasia.value = "";
+                ipt_razaoSocial.value = "";
+                ipt_cnpj.value = "";
+                ipt_logradouro.value = "";
+                ipt_cep.value = "";
+            })
+            .catch((erro) => {
+                console.error(erro);
+                alert("Não foi possível cadastrar o mercado.");
+            });
+        }
+
+        function cadastrarFuncionario() {
+            if (
+                ipt_nomeFuncionario.value.trim() === "" ||
+                ipt_emailFuncionario.value.trim() === "" ||
+                ipt_senhaFuncionario.value.trim() === "" ||
+                sel_empresaFuncionario.value.trim() === ""
+            ) {
+                alert("Preencha todos os campos do funcionário.");
+                return;
+            }
+
+            const corpo = {
+                nomeServer: ipt_nomeFuncionario.value,
+                emailServer: ipt_emailFuncionario.value,
+                senhaServer: ipt_senhaFuncionario.value,
+                idEmpresaVincularServer: sel_empresaFuncionario.value,
+                tipoUsuarioServer: "comum"
+            };
+
+            fetch("/usuarios/cadastrar", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(corpo)
+            })
+            .then((resposta) => {
+                if (!resposta.ok) {
+                    return resposta.text().then((texto) => {
+                        throw new Error(texto);
+                    });
+                }
+
+                return resposta.json();
+            })
+            .then(() => {
+                fecharModalFuncionario();
+                carregarEmpresas();
+                ipt_nomeFuncionario.value = "";
+                ipt_emailFuncionario.value = "";
+                ipt_senhaFuncionario.value = "";
+                sel_empresaFuncionario.value = "";
+            })
+            .catch((erro) => {
+                console.error(erro);
+                alert("Não foi possível cadastrar o funcionário.");
+            });
+        }
+
+        function cadastrarSetor() {
+            if (
+                ipt_nomeSetor.value.trim() === "" ||
+                sel_empresaSetor.value.trim() === ""
+            ) {
+                alert("Preencha título e mercado do setor.");
+                return;
+            }
+
+            const corpo = {
+                nomeServer: ipt_nomeSetor.value,
+                tempoAtencaoMinutosServer: ipt_tempoAtencao.value,
+                tempoProlongadoMinutosServer: ipt_tempoProlongado.value,
+                fkEmpresaServer: sel_empresaSetor.value
+            };
+
+            fetch("/setores/cadastrar", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(corpo)
+            })
+            .then((resposta) => {
+                if (!resposta.ok) {
+                    return resposta.text().then((texto) => {
+                        throw new Error(texto);
+                    });
+                }
+
+                return resposta.json();
+            })
+            .then(() => {
+                fecharModalSetor();
+                carregarEmpresas();
+                ipt_nomeSetor.value = "";
+                sel_empresaSetor.value = "";
+                ipt_tempoAtencao.value = "";
+                ipt_tempoProlongado.value = "";
+            })
+            .catch((erro) => {
+                console.error(erro);
+                alert("Não foi possível cadastrar o setor.");
+            });
+        }
+
+    </script>
 </body>
 
 </html>
-<script>
-    function abrirModalMercado() {
-        modal_mercado.style.display = "flex";
-    }
-
-    function fecharModalMercado() {
-        modal_mercado.style.display = "none";
-    }
-
-    function abrirModalFuncionario() {
-        modal_funcionario.style.display = "flex";
-    }
-
-    function fecharModalFuncionario() {
-        modal_funcionario.style.display = "none";
-    }
-
-    let mercados = [];
-    let funcionarios = [];
-
-    function cadastrarMercado() {
-        let nome = ipt_nomeMercado.value.trim();
-        let cnpj = ipt_cnpj.value.trim();
-        let qtdSetores = Number(ipt_qtdSetores.value.trim());
-        let endereco = ipt_endereco.value.trim();
-        let tempoAtencao = Number(ipt_tempoAtencao.value.trim());
-        let tempoAlerta = Number(ipt_tempoAlerta.value.trim());
-        let tempoNormal = Number(ipt_tempoNormal.value.trim());
-
-        let valido = true;
-
-        if (nome == "" || cnpj.length != 14  || qtdSetores <= 0 || endereco == "" || tempoAtencao <= 0 || tempoAlerta <= 0 || tempoNormal <= 0) {
-            alert("Preencha todos os campos corretamente.");
-            valido = false;
-        }
-
-        if (valido) {
-            let novoMercado = {
-                id: mercados.length + 1,
-                nome: nome,
-                cnpj: cnpj,
-                qtdSetores: qtdSetores,
-                endereco: endereco,
-                tempoAtencao: tempoAtencao,
-                tempoAlerta: tempoAlerta,
-                tempoNormal: tempoNormal
-            };
-
-            let novaLista = [];
-            let inserido = false;
-
-            let cont = 0;
-            while (cont < mercados.length) {
-                if (inserido == false && novoMercado.tempoAtencao > mercados[cont].tempoAtencao) {
-                    novaLista.push(novoMercado);
-                    inserido = true;
-                }
-                novaLista.push(mercados[cont]);
-                cont++;
-            }
-
-            if (inserido == false) {
-                novaLista.push(novoMercado);
-            }
-
-            mercados = novaLista;
-
-            div_mercados.innerHTML = "";
-
-            cont = 0;
-            while (cont < mercados.length) {
-                div_mercados.innerHTML += `${mercados[cont].nome} - ${mercados[cont].cnpj} - ${mercados[cont].qtdSetores} setores - Endereço: ${mercados[cont].endereco} - 
-                Atenção: ${mercados[cont].tempoAtencao} min - Alerta: ${mercados[cont].tempoAlerta} min - Normal: ${mercados[cont].tempoNormal} min <br>`;
-                cont++;
-            }
-
-            ipt_mercado.innerHTML = "";
-
-            cont = 0;
-            while (cont < mercados.length) {
-                ipt_mercado.innerHTML += `<option value="${mercados[cont].id}">${mercados[cont].nome}</option>`;
-                cont++;
-            }
-        }
-        if(valido){
-            fecharModalMercado();
-        }
-    }
-
-
-    function cadastrarFuncionario() {
-        let nome = ipt_nomeFuncionario.value.trim();
-        let email = ipt_emailFuncionario.value.trim();
-        let senha = ipt_senhaFuncionario.value.trim();
-        let cargo = ipt_cargoFuncionario.value.trim();
-        let idMercado = Number(ipt_mercado.value.trim());
-
-        let valido = true;
-
-        let simbolos = "!@#$%&*_-./";
-        let senhaValida = false;
-
-        let cont = 0;
-        while(cont < simbolos.length){
-            if(senha.includes(simbolos[cont])){
-                senhaValida = true;
-            }
-            cont++  
-        }
-
-        if (nome == "" || !email.includes("@") || senha.length < 8 || !senhaValida || cargo == "" || idMercado == 0) {
-            alert("Preencha todos os campos corretamente.");
-            valido = false;
-        }
-
-        if (valido) {
-            funcionarios.push({
-                id: funcionarios.length + 1,
-                nome: nome,
-                email: email,
-                senha: senha,
-                cargo: cargo,
-                idMercado: idMercado
-            });
-
-            div_funcionario.innerHTML = "";
-
-            cont = 0;
-            while (cont < funcionarios.length) {
-                let nomeMercado = "";
-                let busca = 0;
-                while (busca < mercados.length) {
-                    if (mercados[busca].id == funcionarios[cont].idMercado) {
-                        nomeMercado = mercados[busca].nome;
-                    }
-                    busca++;
-                }
-
-                div_funcionario.innerHTML += `<br> ${funcionarios[cont].nome} - ${funcionarios[cont].email} - ${funcionarios[cont].cargo} - Mercado: ${nomeMercado}`;
-                cont++;
-            }
-        }
-        if(valido){
-            fecharModalFuncionario();
-        }
-    }
-</script>
