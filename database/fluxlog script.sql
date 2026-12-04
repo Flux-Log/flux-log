@@ -2,131 +2,210 @@ CREATE DATABASE fluxlog;
 USE fluxlog;
 
 CREATE TABLE empresa (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    nome_fantasia VARCHAR(70) NOT NULL,
-    cnpj CHAR(14) NOT NULL,
-    razao_social VARCHAR(45) NOT NULL,
-    fk_filial INT,
-    FOREIGN KEY (fk_filial) REFERENCES empresa(id)
+id INT PRIMARY KEY AUTO_INCREMENT,
+nome_fantasia VARCHAR(70) NOT NULL,
+cnpj CHAR(14) NOT NULL,
+razao_social VARCHAR(45) NOT NULL,
+fk_filial INT,
+FOREIGN KEY (fk_filial) REFERENCES empresa(id)
 );
 
 CREATE TABLE endereco (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    logradouro VARCHAR(100),
-    cep CHAR(8) NOT NULL,
-    fk_empresa INT NOT NULL,
-    FOREIGN KEY (fk_empresa) REFERENCES empresa(id)
+id INT PRIMARY KEY AUTO_INCREMENT,
+logradouro VARCHAR(100),
+cep CHAR(8) NOT NULL,
+fk_empresa INT NOT NULL,
+FOREIGN KEY (fk_empresa) REFERENCES empresa(id)
 );
 
 CREATE TABLE usuario (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    nome VARCHAR(70) NOT NULL,
-    email VARCHAR(70) NOT NULL UNIQUE,
-    senha VARCHAR(45) NOT NULL,
-    tipo_usuario VARCHAR(45),
-    CONSTRAINT chTipo_usuario CHECK(tipo_usuario IN('adm', 'comum')),
-    fk_empresa INT NOT NULL,
-    FOREIGN KEY (fk_empresa) REFERENCES empresa(id)
+id INT PRIMARY KEY AUTO_INCREMENT,
+nome VARCHAR(70) NOT NULL,
+email VARCHAR(70) NOT NULL UNIQUE,
+senha VARCHAR(45) NOT NULL,
+tipo_usuario VARCHAR(45),
+CONSTRAINT chTipo_usuario CHECK(tipo_usuario IN('adm', 'comum')),
+fk_empresa INT NOT NULL,
+FOREIGN KEY (fk_empresa) REFERENCES empresa(id)
 );
 
 CREATE TABLE setor (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    nome VARCHAR(70) NOT NULL,
-    descricao VARCHAR(255),
-    tempo_atencao_segundos INT,
-    tempo_prolongado_segundos INT,
-    ativo TINYINT DEFAULT 1,
-    fk_empresa INT NOT NULL,
-    FOREIGN KEY (fk_empresa) REFERENCES empresa(id)
+id INT PRIMARY KEY AUTO_INCREMENT,
+nome VARCHAR(70) NOT NULL,
+descricao VARCHAR(255),
+tempo_atencao_segundos INT,
+tempo_prolongado_segundos INT,
+ativo TINYINT DEFAULT 1,
+fk_empresa INT NOT NULL,
+FOREIGN KEY (fk_empresa) REFERENCES empresa(id)
 );
 
 CREATE TABLE sensor (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    status_sensor VARCHAR(20),
-    data_instalacao DATE,
-    data_manutencao DATETIME,
-    fk_setor INT NOT NULL,
-    FOREIGN KEY (fk_setor) REFERENCES setor(id)
+id INT PRIMARY KEY AUTO_INCREMENT,
+status_sensor VARCHAR(20),
+data_instalacao DATE,
+data_manutencao DATETIME,
+fk_setor INT NOT NULL,
+FOREIGN KEY (fk_setor) REFERENCES setor(id)
 );
 
 CREATE TABLE ocorrencia (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    data_hora_inicio DATETIME,
-    data_hora_fim DATETIME,
-    duracao_segundos INT,
-    fk_sensor INT NOT NULL,
-    FOREIGN KEY (fk_sensor) REFERENCES sensor(id)
+id INT PRIMARY KEY AUTO_INCREMENT,
+data_hora_inicio DATETIME,
+data_hora_fim DATETIME,
+duracao_segundos INT,
+fk_sensor INT NOT NULL,
+FOREIGN KEY (fk_sensor) REFERENCES sensor(id)
 );
 
 INSERT INTO empresa (id, nome_fantasia, cnpj, razao_social, fk_filial) VALUES
-    (1, 'Mercado Central - Matriz', '12345678000100', 'Mercado Central - Matriz S/A', NULL),
-    (2, 'Mercado Primavera', '45678901000100', 'Mercado Primavera S/A', 1),
-    (3, 'Mercado Boa Vista', '23456789000100', 'Mercado Boa Vista S/A', 1),
-    (4, 'Mercado São João', '34567890000100', 'Mercado São João S/A', 1);
-
-INSERT INTO empresa (id, nome_fantasia, cnpj, razao_social, fk_filial) VALUES
-    (5, 'Mercado São João', '34567890000100', 'Mercadinho Atacadão', 1);
+(1, 'Mercado Central - Matriz', '12345678000100', 'Mercado Central - Matriz S/A', NULL),
+(2, 'Mercado Primavera', '45678901000100', 'Mercado Primavera S/A', 1),
+(3, 'Mercado Boa Vista', '23456789000100', 'Mercado Boa Vista S/A', 1);
 
 INSERT INTO endereco (id, logradouro, cep, fk_empresa) VALUES
-    (1, 'Rua Central, 100', '01001000', 1),
-    (2, 'Av. Primavera, 200', '02002000', 2),
-    (3, 'Rua Boa Vista, 300', '03003000', 3),
-    (4, 'Av. São João, 400', '04004000', 4);
+(1, 'Rua Central, 100', '01001000', 1),
+(2, 'Av. Primavera, 200', '02002000', 2),
+(3, 'Rua Boa Vista, 300', '03003000', 3);
 
 INSERT INTO usuario (id, nome, email, senha, tipo_usuario, fk_empresa) VALUES
-    (1, 'João Admin', 'joao@central.com', '12345678', 'adm', 1),
-    (2, 'Maria Func', 'maria@primavera.com', '12345678', 'comum', 2),
-    (3, 'Pedro Func', 'pedro@boavista.com', '12345678', 'comum', 3),
-    (4, 'Ana Func', 'ana@saojoao.com', '12345678', 'comum', 4);
+(1, 'João Admin', 'joao@central.com', '12345678', 'adm', 1),
+(2, 'Maria Func', 'maria@primavera.com', '12345678', 'comum', 2),
+(3, 'Pedro Func', 'pedro@boavista.com', '12345678', 'comum', 3);
 
 INSERT INTO setor (id, nome, descricao, tempo_atencao_segundos, tempo_prolongado_segundos, ativo, fk_empresa) VALUES
-    (1, 'Bebidas', 'Setor de bebidas gerais', 120, 300, 1, 1),
-    (2, 'Alimentos', 'Setor de alimentos não perecíveis', 120, 300, 1, 1),
-    (3, 'Limpeza', 'Setor de produtos de limpeza', 120, 300, 1, 1),
-    (4, 'Bebidas', 'Setor de bebidas gerais', 120, 300, 1, 2),
-    (5, 'Alimentos', 'Setor de alimentos não perecíveis', 120, 300, 1, 2),
-    (6, 'Limpeza', 'Setor de produtos de limpeza', 120, 300, 1, 2),
-    (7, 'Bebidas', 'Setor de bebidas gerais', 120, 300, 1, 3),
-    (8, 'Alimentos', 'Setor de alimentos não perecíveis', 120, 300, 1, 3),
-    (9, 'Limpeza', 'Setor de produtos de limpeza', 120, 300, 1, 3),
-    (10, 'Bebidas', 'Setor de bebidas gerais', 120, 300, 1, 4),
-    (11, 'Alimentos', 'Setor de alimentos não perecíveis', 120, 300, 1, 4),
-    (12, 'Limpeza', 'Setor de produtos de limpeza', 120, 300, 1, 4);
+(1, 'Bebidas', 'Setor de bebidas gerais', 120, 300, 1, 1),
+(2, 'Alimentos', 'Setor de alimentos não perecíveis', 120, 300, 1, 1),
+(3, 'Limpeza', 'Setor de produtos de limpeza', 120, 300, 1, 1),
+(4, 'Bebidas', 'Setor de bebidas gerais', 120, 300, 1, 2),
+(5, 'Alimentos', 'Setor de alimentos não perecíveis', 120, 300, 1, 2),
+(6, 'Limpeza', 'Setor de produtos de limpeza', 120, 300, 1, 2),
+(7, 'Bebidas', 'Setor de bebidas gerais', 120, 300, 1, 3),
+(8, 'Alimentos', 'Setor de alimentos não perecíveis', 120, 300, 1, 3),
+(9, 'Limpeza', 'Setor de produtos de limpeza', 120, 300, 1, 3);
 
 INSERT INTO sensor (id, status_sensor, data_instalacao, data_manutencao, fk_setor) VALUES
-    (1, 'ATIVO', CURDATE(), NULL, 1),
-    (2, 'ATIVO', CURDATE(), NULL, 2),
-    (3, 'ATIVO', CURDATE(), NULL, 3),
-    (4, 'ATIVO', CURDATE(), NULL, 4),
-    (5, 'ATIVO', CURDATE(), NULL, 5),
-    (6, 'ATIVO', CURDATE(), NULL, 6),
-    (7, 'ATIVO', CURDATE(), NULL, 7),
-    (8, 'ATIVO', CURDATE(), NULL, 8),
-    (9, 'ATIVO', CURDATE(), NULL, 9),
-    (10, 'ATIVO', CURDATE(), NULL, 10),
-    (11, 'ATIVO', CURDATE(), NULL, 11),
-    (12, 'ATIVO', CURDATE(), NULL, 12);
+(1, 'ATIVO', CURDATE(), NULL, 1),
+(2, 'ATIVO', CURDATE(), NULL, 2),
+(3, 'ATIVO', CURDATE(), NULL, 3),
+(4, 'ATIVO', CURDATE(), NULL, 4),
+(5, 'ATIVO', CURDATE(), NULL, 5),
+(6, 'ATIVO', CURDATE(), NULL, 6),
+(7, 'ATIVO', CURDATE(), NULL, 7),
+(8, 'ATIVO', CURDATE(), NULL, 8),
+(9, 'ATIVO', CURDATE(), NULL, 9);
 
--- Empresa 1: 0 prolongados -> Normal
-INSERT INTO ocorrencia (id, data_hora_inicio, data_hora_fim, duracao_segundos, fk_sensor) VALUES
-    (1, DATE_SUB(NOW(), INTERVAL 15 MINUTE), DATE_SUB(NOW(), INTERVAL 12 MINUTE), 180, 1),
-    (2, DATE_SUB(NOW(), INTERVAL 14 MINUTE), DATE_SUB(NOW(), INTERVAL 10 MINUTE), 240, 2),
-    (3, DATE_SUB(NOW(), INTERVAL 13 MINUTE), DATE_SUB(NOW(), INTERVAL 11 MINUTE), 120, 3);
+INSERT INTO ocorrencia
+(id, data_hora_inicio, data_hora_fim, duracao_segundos, fk_sensor)
+VALUES
 
--- Empresa 2: 1 prolongado -> Atenção
-INSERT INTO ocorrencia (id, data_hora_inicio, data_hora_fim, duracao_segundos, fk_sensor) VALUES
-    (4, DATE_SUB(NOW(), INTERVAL 20 MINUTE), DATE_SUB(NOW(), INTERVAL 14 MINUTE), 360, 4),
-    (5, DATE_SUB(NOW(), INTERVAL 18 MINUTE), DATE_SUB(NOW(), INTERVAL 15 MINUTE), 180, 5),
-    (6, DATE_SUB(NOW(), INTERVAL 17 MINUTE), DATE_SUB(NOW(), INTERVAL 13 MINUTE), 240, 6);
+-- MERCADO CENTRAL - MATRIZ
+-- Setor Bebidas (Sensor 1)
+(1, '2026-11-26 08:15:00', '2026-11-26 08:17:35', 155, 1),
+(2, '2026-11-26 10:20:00', '2026-11-26 10:22:48', 168, 1),
+(3, '2026-11-27 09:30:00', '2026-11-27 09:33:12', 192, 1),
+(4, '2026-11-27 14:45:00', '2026-11-27 14:47:30', 150, 1),
+(5, '2026-11-28 11:10:00', '2026-11-28 11:16:25', 385, 1),
+(6, '2026-11-28 15:30:00', '2026-11-28 15:37:42', 462, 1),
+(7, '2026-11-29 13:20:00', '2026-11-29 13:27:15', 435, 1),
+(8, '2026-11-30 08:40:00', '2026-11-30 08:58:30', 1110, 1),
+(9, '2026-12-01 10:15:00', '2026-12-01 10:34:45', 1185, 1),
+(10, '2026-12-02 16:00:00', '2026-12-02 16:32:20', 1940, 1),
 
--- Empresa 3: 2 prolongados -> Atenção
-INSERT INTO ocorrencia (id, data_hora_inicio, data_hora_fim, duracao_segundos, fk_sensor) VALUES
-    (7, DATE_SUB(NOW(), INTERVAL 25 MINUTE), DATE_SUB(NOW(), INTERVAL 19 MINUTE), 360, 7),
-    (8, DATE_SUB(NOW(), INTERVAL 24 MINUTE), DATE_SUB(NOW(), INTERVAL 17 MINUTE), 420, 8),
-    (9, DATE_SUB(NOW(), INTERVAL 22 MINUTE), DATE_SUB(NOW(), INTERVAL 20 MINUTE), 180, 9);
+-- Setor Alimentos (Sensor 2)
+(11, '2026-11-26 09:10:00', '2026-11-26 09:12:32', 152, 2),
+(12, '2026-11-26 13:25:00', '2026-11-26 13:15:00', 180, 2),
+(13, '2026-11-27 08:45:00', '2026-11-27 08:48:10', 190, 2),
+(14, '2026-11-27 15:20:00', '2026-11-27 15:22:41', 161, 2),
+(15, '2026-11-28 10:00:00', '2026-11-28 10:06:50', 410, 2),
+(16, '2026-11-28 14:15:00', '2026-11-28 14:22:30', 450, 2),
+(17, '2026-11-29 12:40:00', '2026-11-29 12:49:20', 560, 2),
+(18, '2026-11-30 09:30:00', '2026-11-30 09:47:10', 1030, 2),
+(19, '2026-12-01 14:20:00', '2026-12-01 14:39:40', 1180, 2),
+(20, '2026-12-02 17:10:00', '2026-12-02 17:45:30', 2130, 2),
 
--- Empresa 4: 3 prolongados -> Congestionado
-INSERT INTO ocorrencia (id, data_hora_inicio, data_hora_fim, duracao_segundos, fk_sensor) VALUES
-    (10, DATE_SUB(NOW(), INTERVAL 30 MINUTE), DATE_SUB(NOW(), INTERVAL 24 MINUTE), 360, 10),
-    (11, DATE_SUB(NOW(), INTERVAL 28 MINUTE), DATE_SUB(NOW(), INTERVAL 21 MINUTE), 420, 11),
-    (12, DATE_SUB(NOW(), INTERVAL 27 MINUTE), DATE_SUB(NOW(), INTERVAL 18 MINUTE), 500, 12);
+-- Setor Limpeza (Sensor 3)
+(21, '2026-11-26 08:30:00', '2026-11-26 08:32:45', 165, 3),
+(22, '2026-11-26 11:40:00', '2026-11-26 11:44:10', 250, 3),
+(23, '2026-11-27 10:15:00', '2026-11-27 10:18:20', 200, 3),
+(24, '2026-11-27 16:30:00', '2026-11-27 16:32:35', 155, 3),
+(25, '2026-11-28 09:20:00', '2026-11-28 09:25:40', 340, 3),
+(26, '2026-11-28 13:50:00', '2026-11-28 13:59:15', 555, 3),
+(27, '2026-11-29 15:10:00', '2026-11-29 15:18:40', 520, 3),
+(28, '2026-11-30 11:00:00', '2026-11-30 11:19:30', 1170, 3),
+(29, '2026-12-01 09:45:00', '2026-12-01 10:04:20', 1160, 3),
+(30, '2026-12-02 14:30:00', '2026-12-02 15:05:00', 2100, 3),
+
+-- MERCADO PRIMAVERA
+-- Setor Bebidas (Sensor 4)
+(31, '2026-11-26 09:00:00', '2026-11-26 09:02:30', 150, 4),
+(32, '2026-11-26 14:20:00', '2026-11-26 14:23:05', 185, 4),
+(33, '2026-11-27 10:30:00', '2026-11-27 10:33:40', 220, 4),
+(34, '2026-11-27 16:10:00', '2026-11-27 16:12:45', 165, 4),
+(35, '2026-11-28 08:50:00', '2026-11-28 08:55:55', 355, 4),
+(36, '2026-11-28 12:30:00', '2026-11-28 12:39:20', 560, 4),
+(37, '2026-11-29 14:00:00', '2026-11-29 14:08:10', 490, 4),
+(38, '2026-11-30 10:20:00', '2026-11-30 10:39:30', 1170, 4),
+(39, '2026-12-01 13:40:00', '2026-12-01 14:00:10', 1210, 4),
+(40, '2026-12-02 15:30:00', '2026-12-02 16:08:40', 2320, 4),
+
+-- Setor Alimentos (Sensor 5)
+(41, '2026-11-26 08:20:00', '2026-11-26 08:23:00', 180, 5),
+(42, '2026-11-26 12:15:00', '2026-11-26 12:14:00', 190, 5),
+(43, '2026-11-27 09:40:00', '2026-11-27 09:42:45', 165, 5),
+(44, '2026-11-27 15:50:00', '2026-11-27 15:53:10', 190, 5),
+(45, '2026-11-28 10:30:00', '2026-11-28 10:36:40', 400, 5),
+(46, '2026-11-28 16:00:00', '2026-11-28 16:08:30', 510, 5),
+(47, '2026-11-29 11:20:00', '2026-11-29 11:30:10', 610, 5),
+(48, '2026-11-30 08:40:00', '2026-11-30 09:00:00', 1200, 5),
+(49, '2026-12-01 15:10:00', '2026-12-01 15:28:50', 1130, 5),
+(50, '2026-12-02 13:00:00', '2026-12-02 13:38:20', 2300, 5),
+
+-- Setor Limpeza (Sensor 6)
+(51, '2026-11-26 10:10:00', '2026-11-26 10:12:35', 155, 6),
+(52, '2026-11-26 15:30:00', '2026-11-26 15:33:00', 180, 6),
+(53, '2026-11-27 08:15:00', '2026-11-27 08:21:00', 360, 6),
+(54, '2026-11-27 13:40:00', '2026-11-27 13:43:10', 190, 6),
+(55, '2026-11-28 09:50:00', '2026-11-28 09:55:30', 330, 6),
+(56, '2026-11-28 14:20:00', '2026-11-28 14:29:10', 550, 6),
+(57, '2026-11-29 16:30:00', '2026-11-29 16:39:40', 580, 6),
+(58, '2026-11-30 11:30:00', '2026-11-30 11:49:30', 1170, 6),
+(59, '2026-12-01 10:40:00', '2026-12-01 11:01:00', 1260, 6),
+(60, '2026-12-02 16:20:00', '2026-12-02 16:55:30', 2130, 6),
+
+-- MERCADO BOA VISTA
+-- Setor Bebidas (Sensor 7)
+(61, '2026-11-26 08:40:00', '2026-11-26 08:42:45', 165, 7),
+(62, '2026-11-26 13:10:00', '2026-11-26 13:16:00', 360, 7),
+(63, '2026-11-27 09:20:00', '2026-11-27 09:22:30', 150, 7),
+(64, '2026-11-27 14:50:00', '2026-11-27 14:54:00', 240, 7),
+(65, '2026-11-28 10:15:00', '2026-11-28 10:21:30', 390, 7),
+(66, '2026-11-28 15:40:00', '2026-11-28 15:49:30', 570, 7),
+(67, '2026-11-29 12:00:00', '2026-11-29 12:09:40', 580, 7),
+(68, '2026-11-30 09:10:00', '2026-11-30 09:28:30', 1110, 7),
+(69, '2026-12-01 14:30:00', '2026-12-01 14:50:00', 1200, 7),
+(70, '2026-12-02 17:00:00', '2026-12-02 17:42:00', 2520, 7),
+
+-- Setor Alimentos (Sensor 8)
+(71, '2026-11-26 09:30:00', '2026-11-26 09:32:30', 150, 8),
+(72, '2026-11-26 14:00:00', '2026-11-26 14:06:00', 360, 8),
+(73, '2026-11-27 08:50:00', '2026-11-27 08:51:00', 130, 8),
+(74, '2026-11-27 16:20:00', '2026-11-27 16:23:20', 200, 8),
+(75, '2026-11-28 11:00:00', '2026-11-28 11:06:30', 390, 8),
+(76, '2026-11-28 15:10:00', '2026-11-28 15:19:00', 540, 8),
+(77, '2026-11-29 10:30:00', '2026-11-29 10:40:00', 600, 8),
+(78, '2026-11-30 13:20:00', '2026-11-30 13:39:00', 1140, 8),
+(79, '2026-12-01 09:00:00', '2026-12-01 09:20:30', 1230, 8),
+(80, '2026-12-02 14:40:00', '2026-12-02 15:20:00', 2400, 8),
+
+-- Setor Limpeza (Sensor 9)
+(81, '2026-11-26 10:00:00', '2026-11-26 10:02:30', 150, 9),
+(82, '2026-11-26 15:00:00', '2026-11-26 15:03:00', 180, 9),
+(83, '2026-11-27 09:10:00', '2026-11-27 09:12:40', 210, 9),
+(84, '2026-11-27 14:30:00', '2026-11-27 14:33:20', 200, 9),
+(85, '2026-11-28 08:30:00', '2026-11-28 08:36:00', 360, 9),
+(86, '2026-11-28 13:00:00', '2026-11-28 13:08:30', 510, 9),
+(87, '2026-11-29 15:20:00', '2026-11-29 15:30:30', 630, 9),
+(88, '2026-11-30 10:30:00', '2026-11-30 10:50:00', 1200, 9),
+(89, '2026-12-01 12:40:00', '2026-12-01 13:00:30', 1230, 9),
+(90, '2026-12-02 16:10:00', '2026-12-02 16:52:00', 2520, 9);
