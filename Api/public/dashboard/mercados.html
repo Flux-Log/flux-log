@@ -21,8 +21,7 @@
         <div class="menu">
             <span>GERAL</span>
             <nav>
-                <a href="./setores.html">Setores do Mercado</a>
-                <a href="./mercados.html" id="nav-operacoes" class="active">Operações</a>
+                <a href="./mercados.html" id="nav-operacoes" class="active">Operações 24h</a>
                 <a href="../index.html" onclick="limparSessao('../index.html'); return false;">Sair</a>
             </nav>
         </div>
@@ -39,8 +38,8 @@
                 <div class="kpi-01 kpi-status">
                     <div class="kpi-faixa faixa-congestionado"></div>
                     <div class="kpi-status-info">
-                        <span class="kpi-titulo">Congestionamento Prolongado</span>
-                        <h2 class="amount-danger">Acima do limite de congestionamento do setor</h2>
+                        <span class="kpi-titulo">Congestionamento em prolongado</span>
+                        <h2 class="amount-danger">Setores com o tempo de congestionamento acima do limite</h2>
                     </div>
                     <div class="kpi-contagem">
                         <strong id="kpi_congestionado">0</strong>
@@ -51,8 +50,8 @@
                 <div class="kpi-01 kpi-status">
                     <div class="kpi-faixa faixa-atencao"></div>
                     <div class="kpi-status-info">
-                        <span class="kpi-titulo">Status Atenção</span>
-                        <h2 class="amount-attention">Acima do limite de atenção do setor</h2>
+                        <span class="kpi-titulo">Congestionamento em atenção</span>
+                        <h2 class="amount-attention">Setores com o tempo de congestionamento entre atenção até prolongado</h2>
                     </div>
                     <div class="kpi-contagem">
                         <strong id="kpi_atencao">0</strong>
@@ -63,8 +62,8 @@
                 <div class="kpi-01 kpi-status">
                     <div class="kpi-faixa faixa-normal"></div>
                     <div class="kpi-status-info">
-                        <span class="kpi-titulo">Status Normal</span>
-                        <h2 class="amount-success">Abaixo do limite de atenção do setor</h2>
+                        <span class="kpi-titulo">Congestionamento normal</span>
+                        <h2 class="amount-success">Setores com o tempo de congestionamento normal</h2>
                     </div>
                     <div class="kpi-contagem">
                         <strong id="kpi_normal">0</strong>

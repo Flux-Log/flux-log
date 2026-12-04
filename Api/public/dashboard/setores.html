@@ -22,7 +22,7 @@
             <span>GERAL</span>
             <nav>
                 <a href="./setores.html" class="active">Setores do Mercado</a>
-                <a href="./mercados.html" id="nav-operacoes">Operações</a>
+                <a href="./mercados.html" id="nav-operacoes">Operações 24h</a>
                 <a href="#" id="nav-graficos">Gráficos</a>
                 <a href="../index.html" onclick="limparSessao('../index.html'); return false;">Sair</a>
             </nav>
@@ -42,9 +42,9 @@
                     <div class="kpi-faixa faixa-congestionado"></div>
 
                     <div class="kpi-status-info">
-                        <span class="kpi-titulo">Prolongado</span>
+                        <span class="kpi-titulo">Congestionamento em prolongado</span>
                         <h2 class="amount-danger">
-                            Acima do limite de prolongado
+                            Tempo de congestionamento acima do limite
                         </h2>
                     </div>
 
@@ -63,9 +63,9 @@
                     <div class="kpi-faixa faixa-atencao"></div>
 
                     <div class="kpi-status-info">
-                        <span class="kpi-titulo">Em atenção</span>
+                        <span class="kpi-titulo">Congestionamento em atenção</span>
                         <h2 class="amount-attention">
-                            Entre os limites configurados
+                            Tempo de congestionamento entre atenção até prolongado
                         </h2>
                     </div>
 
@@ -84,9 +84,9 @@
                     <div class="kpi-faixa faixa-normal"></div>
 
                     <div class="kpi-status-info">
-                        <span class="kpi-titulo">Normal</span>
+                        <span class="kpi-titulo">Congestionamento normal</span>
                         <h2 class="amount-success">
-                            Dentro do limite de atenção
+                            Tempo de congestionamento normal
                         </h2>
                     </div>
 
@@ -459,9 +459,9 @@
 
                     const colunas = document.querySelectorAll(".sector-state .kpi-states");
 
-                    colunas[0].innerHTML = renderColuna("Críticos", prolongados, "sector-danger", "Acima do limite de prolongado");
-                    colunas[1].innerHTML = renderColuna("Em atenção", atencao, "sector-attention", "Entre os limites configurados");
-                    colunas[2].innerHTML = renderColuna("Normal", normal, "sector-normal", "Dentro do limite de atenção");
+                    colunas[0].innerHTML = renderColuna("Prolongado", prolongados, "sector-danger", "Tempo de congestionamento acima do limite de prolongado");
+                    colunas[1].innerHTML = renderColuna("Em atenção", atencao, "sector-attention", "Tempo de congestionamento entre atenção até prolongado");
+                    colunas[2].innerHTML = renderColuna("Normal", normal, "sector-normal", "Tempo de congestionamento normal");
 
                     kpi_count_congestionado.innerHTML = prolongadosKpi.size;
                     kpi_count_atencao.innerHTML = atencaoKpi.size;
